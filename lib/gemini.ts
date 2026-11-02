@@ -9,11 +9,6 @@ export function getGeminiClient(): GoogleGenAI {
       'AQ.Ab8RN6IPaZEAmtDHANOoWdnS1wYsY9tDu7aIYwyM87VmhaSZ0w';
     aiClient = new GoogleGenAI({
       apiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
     });
   }
   return aiClient;
