@@ -35,8 +35,8 @@ export interface PaginatedPage {
 }
 
 /**
- * Calculates estimated heights for each content piece to paginate without clipping.
- * Target A4 content height: ~960px printable area per page (allowing for margins & page footer).
+ * Calculates estimated heights for each content piece with generous breathing room.
+ * Target A4 content height: ~920px printable area per page (allowing for margins & page footer).
  */
 export function paginateCV(cv: CVDocument): PaginatedPage[] {
   const { toggles, personal, experience, education, projects, skills, certifications, languages, customSections } = cv;
@@ -44,9 +44,9 @@ export function paginateCV(cv: CVDocument): PaginatedPage[] {
   const blocks: CVContentBlock[] = [];
 
   // 1. Header Block
-  let headerHeight = 110;
-  if (personal.jobTitle) headerHeight += 20;
-  if (personal.links.length > 0) headerHeight += 22;
+  let headerHeight = 90;
+  if (personal.jobTitle) headerHeight += 18;
+  if (personal.links.length > 0) headerHeight += 20;
   blocks.push({
     id: 'block-header',
     type: 'header',
@@ -56,7 +56,7 @@ export function paginateCV(cv: CVDocument): PaginatedPage[] {
   // 2. Summary Block
   if (toggles.summary && personal.summary.trim()) {
     const summaryLines = Math.ceil(personal.summary.length / 85);
-    const summaryHeight = 40 + summaryLines * 16;
+    const summaryHeight = 36 + summaryLines * 16;
     blocks.push({
       id: 'block-summary',
       type: 'summary',
@@ -70,15 +70,15 @@ export function paginateCV(cv: CVDocument): PaginatedPage[] {
     blocks.push({
       id: 'block-exp-header',
       type: 'experience_header',
-      estimatedHeight: 34,
+      estimatedHeight: 38,
     });
 
     experience.forEach((exp, idx) => {
-      let itemHeight = 46;
+      let itemHeight = 52;
       if (exp.responsibilities && exp.responsibilities.length > 0) {
         exp.responsibilities.forEach((resp) => {
           const lines = Math.ceil((resp.length || 1) / 75);
-          itemHeight += lines * 15 + 4;
+          itemHeight += lines * 16 + 5;
         });
       }
       blocks.push({
@@ -95,14 +95,14 @@ export function paginateCV(cv: CVDocument): PaginatedPage[] {
     blocks.push({
       id: 'block-edu-header',
       type: 'education_header',
-      estimatedHeight: 34,
+      estimatedHeight: 38,
     });
 
     education.forEach((edu, idx) => {
-      let itemHeight = 44;
+      let itemHeight = 48;
       if (edu.description) {
         const lines = Math.ceil(edu.description.length / 75);
-        itemHeight += lines * 14 + 4;
+        itemHeight += lines * 15 + 6;
       }
       blocks.push({
         id: `block-edu-item-${edu.id || idx}`,
@@ -118,22 +118,22 @@ export function paginateCV(cv: CVDocument): PaginatedPage[] {
     blocks.push({
       id: 'block-proj-header',
       type: 'project_header',
-      estimatedHeight: 34,
+      estimatedHeight: 38,
     });
 
     projects.forEach((proj, idx) => {
-      let itemHeight = 48;
+      let itemHeight = 52;
       if (proj.description) {
         const lines = Math.ceil(proj.description.length / 75);
-        itemHeight += lines * 14 + 4;
+        itemHeight += lines * 15 + 6;
       }
       if (proj.technologies) {
-        itemHeight += 18;
+        itemHeight += 20;
       }
       if (proj.highlights && proj.highlights.length > 0) {
         proj.highlights.forEach((h) => {
           const lines = Math.ceil((h.length || 1) / 75);
-          itemHeight += lines * 14 + 3;
+          itemHeight += lines * 15 + 5;
         });
       }
       blocks.push({
@@ -148,7 +148,7 @@ export function paginateCV(cv: CVDocument): PaginatedPage[] {
   // 6. Skills
   const activeSkills = skills.filter((s) => s.items.trim());
   if (toggles.skills && activeSkills.length > 0) {
-    const skillsHeight = 34 + activeSkills.length * 20;
+    const skillsHeight = 40 + activeSkills.length * 24;
     blocks.push({
       id: 'block-skills',
       type: 'skills',
@@ -159,7 +159,7 @@ export function paginateCV(cv: CVDocument): PaginatedPage[] {
 
   // 7. Certifications
   if (toggles.certifications && certifications.length > 0) {
-    const certsHeight = 34 + certifications.length * 24;
+    const certsHeight = 40 + certifications.length * 26;
     blocks.push({
       id: 'block-certifications',
       type: 'certifications',
@@ -171,7 +171,7 @@ export function paginateCV(cv: CVDocument): PaginatedPage[] {
   // 8. Languages
   if (toggles.languages && languages.length > 0) {
     const rows = Math.ceil(languages.length / 2);
-    const langsHeight = 34 + rows * 22;
+    const langsHeight = 40 + rows * 24;
     blocks.push({
       id: 'block-languages',
       type: 'languages',
@@ -186,18 +186,18 @@ export function paginateCV(cv: CVDocument): PaginatedPage[] {
     blocks.push({
       id: `block-custom-header-${cs.id}`,
       type: 'custom_section_header',
-      estimatedHeight: 34,
+      estimatedHeight: 38,
       data: cs.title,
     });
 
     cs.items.forEach((item, idx) => {
-      let itemHeight = 40;
+      let itemHeight = 44;
       if (item.description) {
-        itemHeight += Math.ceil(item.description.length / 75) * 14;
+        itemHeight += Math.ceil(item.description.length / 75) * 15;
       }
       if (item.bullets && item.bullets.length > 0) {
         item.bullets.forEach((b) => {
-          itemHeight += Math.ceil(b.length / 75) * 14 + 3;
+          itemHeight += Math.ceil(b.length / 75) * 15 + 4;
         });
       }
       blocks.push({
@@ -209,8 +209,8 @@ export function paginateCV(cv: CVDocument): PaginatedPage[] {
     });
   });
 
-  // Distribute blocks into A4 pages (~960px budget per page)
-  const MAX_PAGE_HEIGHT = 960;
+  // Distribute blocks into A4 pages (~920px budget per page)
+  const MAX_PAGE_HEIGHT = 920;
   const pages: PaginatedPage[] = [];
   let currentPageBlocks: CVContentBlock[] = [];
   let currentHeight = 0;

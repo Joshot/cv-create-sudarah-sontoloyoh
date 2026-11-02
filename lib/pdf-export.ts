@@ -5,7 +5,7 @@ import { formatPeriod, getCVById, getAllCVs } from './storage';
 const PAGE_W = 794;
 const PAGE_H = 1123;
 const PAD_X = 42;
-const PAD_Y = 38;
+const PAD_Y = 40;
 const CONTENT_W = PAGE_W - PAD_X * 2;
 
 interface TemplateTheme {
@@ -15,7 +15,6 @@ interface TemplateTheme {
   mutedColor: [number, number, number];
   lineColor: [number, number, number];
   headerUppercase: boolean;
-  sectionUppercase: boolean;
 }
 
 function getTemplateTheme(template?: string): TemplateTheme {
@@ -28,7 +27,6 @@ function getTemplateTheme(template?: string): TemplateTheme {
         mutedColor: [107, 114, 128], // neutral-500
         lineColor: [229, 231, 235], // neutral-200
         headerUppercase: false,
-        sectionUppercase: true,
       };
     case 'executive':
       return {
@@ -38,7 +36,6 @@ function getTemplateTheme(template?: string): TemplateTheme {
         mutedColor: [100, 116, 139], // slate-500
         lineColor: [203, 213, 225], // slate-300
         headerUppercase: true,
-        sectionUppercase: true,
       };
     case 'minimalist':
       return {
@@ -48,7 +45,6 @@ function getTemplateTheme(template?: string): TemplateTheme {
         mutedColor: [115, 115, 115], // neutral-500
         lineColor: [229, 229, 229], // neutral-200
         headerUppercase: false,
-        sectionUppercase: true,
       };
     case 'creative':
       return {
@@ -58,7 +54,6 @@ function getTemplateTheme(template?: string): TemplateTheme {
         mutedColor: [113, 113, 122], // zinc-500
         lineColor: [228, 228, 231], // zinc-200
         headerUppercase: false,
-        sectionUppercase: true,
       };
     case 'academic':
       return {
@@ -68,7 +63,6 @@ function getTemplateTheme(template?: string): TemplateTheme {
         mutedColor: [100, 116, 139], // slate-500
         lineColor: [203, 213, 225], // slate-300
         headerUppercase: false,
-        sectionUppercase: true,
       };
     case 'classic':
     default:
@@ -79,15 +73,13 @@ function getTemplateTheme(template?: string): TemplateTheme {
         mutedColor: [107, 114, 128], // neutral-500
         lineColor: [209, 213, 219], // neutral-300
         headerUppercase: false,
-        sectionUppercase: true,
       };
   }
 }
 
 /**
- * Generates an exact, pixel-perfect A4 PDF directly matching the preview layout,
- * rendering crisp vector typography, divider lines, dates, and bullet points.
- * Guarantees zero blank pages, instant execution, and 100% data fidelity.
+ * Generates an exact, pixel-perfect A4 PDF with generous, comfortable, professional spacing.
+ * Matches the reference layout 100%, with no cramped lines or mepet spacing.
  */
 export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vitae.pdf'): jsPDF {
   const doc = new jsPDF({
@@ -98,13 +90,13 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
   });
 
   const theme = getTemplateTheme(cv.template);
-  let currentY = PAD_Y + 10;
-  const bottomLimit = PAGE_H - PAD_Y - 24;
+  let currentY = PAD_Y + 12;
+  const bottomLimit = PAGE_H - PAD_Y - 26;
 
   const ensureSpace = (neededHeight: number) => {
     if (currentY + neededHeight > bottomLimit) {
       doc.addPage([PAGE_W, PAGE_H], 'portrait');
-      currentY = PAD_Y + 12;
+      currentY = PAD_Y + 14;
     }
   };
 
@@ -154,22 +146,22 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
   doc.setFontSize(22);
   doc.setTextColor(...theme.primaryColor);
   doc.text(displayName, PAD_X, currentY);
-  currentY += 20;
+  currentY += 22;
 
-  // Job Title (if present)
-  if (personal.jobTitle && personal.jobTitle.trim()) {
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(10.5);
-    doc.setTextColor(...theme.accentColor);
-    doc.text(personal.jobTitle.trim(), PAD_X, currentY);
-    currentY += 15;
-  }
-
-  // Contact Info Line: email | phone | location | links
+  // Contact Info Line: [jobTitle, email, phone, location, links]
   const contactParts: string[] = [];
-  if (personal.email && personal.email.trim()) contactParts.push(personal.email.trim());
-  if (personal.phone && personal.phone.trim()) contactParts.push(personal.phone.trim());
-  if (personal.location && personal.location.trim()) contactParts.push(personal.location.trim());
+  if (personal.jobTitle && personal.jobTitle.trim()) {
+    contactParts.push(personal.jobTitle.trim());
+  }
+  if (personal.email && personal.email.trim()) {
+    contactParts.push(personal.email.trim());
+  }
+  if (personal.phone && personal.phone.trim()) {
+    contactParts.push(personal.phone.trim());
+  }
+  if (personal.location && personal.location.trim()) {
+    contactParts.push(personal.location.trim());
+  }
   activeLinks.forEach((link) => {
     const linkText = (link.name || link.url || '').replace(/^https?:\/\//, '').trim();
     if (linkText) contactParts.push(linkText);
@@ -178,47 +170,43 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
   if (contactParts.length > 0) {
     const contactLine = contactParts.join(' | ');
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
+    doc.setFontSize(9.5);
     doc.setTextColor(...theme.mutedColor);
     const wrappedContact = doc.splitTextToSize(contactLine, CONTENT_W);
     doc.text(wrappedContact, PAD_X, currentY);
-    currentY += wrappedContact.length * 11 + 6;
+    // Generous breathing room after contact row into summary
+    currentY += wrappedContact.length * 13 + 16;
   } else {
-    currentY += 4;
+    currentY += 14;
   }
-
-  // Header Divider Line
-  doc.setDrawColor(...theme.lineColor);
-  doc.setLineWidth(0.75);
-  doc.line(PAD_X, currentY, PAD_X + CONTENT_W, currentY);
-  currentY += 15;
 
   // ================= 2. SUMMARY =================
   if (showSummary && personal.summary.trim()) {
-    ensureSpace(30);
+    ensureSpace(36);
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(9.5);
     doc.setTextColor(...theme.secondaryColor);
     const summaryLines = doc.splitTextToSize(personal.summary.trim(), CONTENT_W);
-    ensureSpace(summaryLines.length * 13 + 6);
+    ensureSpace(summaryLines.length * 13.5 + 16);
     doc.text(summaryLines, PAD_X, currentY);
-    currentY += summaryLines.length * 13 + 12;
+    // Generous breathing room after summary before first section
+    currentY += summaryLines.length * 13.5 + 20;
   }
 
-  // Section Header Renderer
+  // Section Header Renderer (matches Title Case with elegant underline)
   const renderSectionHeading = (title: string) => {
-    ensureSpace(34);
-    const headingText = theme.sectionUppercase ? title.toUpperCase() : title;
+    ensureSpace(42);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(11);
+    doc.setFontSize(11.5);
     doc.setTextColor(...theme.primaryColor);
-    doc.text(headingText, PAD_X, currentY);
+    doc.text(title, PAD_X, currentY);
     currentY += 4;
 
     doc.setDrawColor(...theme.lineColor);
     doc.setLineWidth(0.75);
     doc.line(PAD_X, currentY, PAD_X + CONTENT_W, currentY);
-    currentY += 12;
+    // Generous space below the divider line before first item
+    currentY += 15;
   };
 
   // ================= 3. WORK EXPERIENCE =================
@@ -227,11 +215,11 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
 
     experience.forEach((exp) => {
       const period = formatPeriod(exp.startMonth, exp.startYear, exp.endMonth, exp.endYear, exp.isCurrent);
-      ensureSpace(28);
+      ensureSpace(34);
 
       // Row 1: Company + Location (left), Period (right)
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
+      doc.setFontSize(10.5);
       doc.setTextColor(...theme.primaryColor);
       doc.text(exp.company || 'Company', PAD_X, currentY);
 
@@ -239,42 +227,43 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
         const compW = doc.getTextWidth(exp.company || 'Company');
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(...theme.mutedColor);
-        doc.text(` — ${exp.location.trim()}`, PAD_X + compW, currentY);
+        doc.text(` - ${exp.location.trim()}`, PAD_X + compW, currentY);
       }
 
       if (period) {
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
+        doc.setFontSize(9.5);
         doc.setTextColor(...theme.mutedColor);
         doc.text(period, PAD_X + CONTENT_W, currentY, { align: 'right' });
       }
-      currentY += 12;
+      currentY += 14;
 
       // Row 2: Position
       if (exp.position && exp.position.trim()) {
-        ensureSpace(14);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
+        ensureSpace(16);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
         doc.setTextColor(...theme.secondaryColor);
         doc.text(exp.position.trim(), PAD_X, currentY);
-        currentY += 12;
+        currentY += 14;
       }
 
-      // Responsibilities (Bullet points)
+      // Responsibilities (Bullet points) with comfortable spacing
       if (exp.responsibilities && exp.responsibilities.length > 0) {
         exp.responsibilities.forEach((resp) => {
           if (!resp || !resp.trim()) return;
           doc.setFont('helvetica', 'normal');
-          doc.setFontSize(9);
+          doc.setFontSize(9.5);
           doc.setTextColor(...theme.secondaryColor);
           const bulletLines = doc.splitTextToSize(resp.trim(), CONTENT_W - 16);
-          ensureSpace(bulletLines.length * 11 + 3);
+          ensureSpace(bulletLines.length * 12.5 + 4);
           doc.text('•', PAD_X + 4, currentY);
           doc.text(bulletLines, PAD_X + 14, currentY);
-          currentY += bulletLines.length * 11 + 3;
+          currentY += bulletLines.length * 12.5 + 4;
         });
       }
-      currentY += 6;
+      // Generous breathing room between companies
+      currentY += 14;
     });
     currentY += 4;
   }
@@ -285,11 +274,11 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
 
     education.forEach((edu) => {
       const period = formatPeriod(edu.startMonth, edu.startYear, edu.endMonth, edu.endYear, edu.isCurrent);
-      ensureSpace(28);
+      ensureSpace(34);
 
       // Row 1: Institution + Location (left), Period (right)
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
+      doc.setFontSize(10.5);
       doc.setTextColor(...theme.primaryColor);
       doc.text(edu.institution || 'Institution', PAD_X, currentY);
 
@@ -297,16 +286,16 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
         const instW = doc.getTextWidth(edu.institution || 'Institution');
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(...theme.mutedColor);
-        doc.text(` — ${edu.location.trim()}`, PAD_X + instW, currentY);
+        doc.text(` - ${edu.location.trim()}`, PAD_X + instW, currentY);
       }
 
       if (period) {
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
+        doc.setFontSize(9.5);
         doc.setTextColor(...theme.mutedColor);
         doc.text(period, PAD_X + CONTENT_W, currentY, { align: 'right' });
       }
-      currentY += 12;
+      currentY += 14;
 
       // Row 2: Degree, Major, GPA
       const degreeParts: string[] = [];
@@ -315,25 +304,26 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
       if (edu.gpa && edu.gpa.trim()) degreeParts.push(`GPA: ${edu.gpa.trim()}`);
 
       if (degreeParts.length > 0) {
-        ensureSpace(14);
+        ensureSpace(16);
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
+        doc.setFontSize(9.5);
         doc.setTextColor(...theme.secondaryColor);
         doc.text(degreeParts.join(', '), PAD_X, currentY);
-        currentY += 12;
+        currentY += 14;
       }
 
-      // Description
+      // Description with comfortable line height
       if (edu.description && edu.description.trim()) {
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
+        doc.setFontSize(9.5);
         doc.setTextColor(...theme.secondaryColor);
         const descLines = doc.splitTextToSize(edu.description.trim(), CONTENT_W);
-        ensureSpace(descLines.length * 11 + 4);
+        ensureSpace(descLines.length * 12.5 + 5);
         doc.text(descLines, PAD_X, currentY);
-        currentY += descLines.length * 11 + 4;
+        currentY += descLines.length * 12.5 + 5;
       }
-      currentY += 6;
+      // Generous breathing room between education entries
+      currentY += 14;
     });
     currentY += 4;
   }
@@ -344,11 +334,11 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
 
     projects.forEach((proj) => {
       const period = formatPeriod(proj.startMonth, proj.startYear, proj.endMonth, proj.endYear, proj.isCurrent);
-      ensureSpace(28);
+      ensureSpace(34);
 
       // Row 1: Name + Link (left), Period (right)
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
+      doc.setFontSize(10.5);
       doc.setTextColor(...theme.primaryColor);
       doc.text(proj.name || 'Project Name', PAD_X, currentY);
 
@@ -363,38 +353,38 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
 
       if (period) {
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
+        doc.setFontSize(9.5);
         doc.setTextColor(...theme.mutedColor);
         doc.text(period, PAD_X + CONTENT_W, currentY, { align: 'right' });
       }
-      currentY += 12;
+      currentY += 14;
 
       // Row 2: Role
       if (proj.role && proj.role.trim()) {
-        ensureSpace(14);
-        doc.setFont('helvetica', 'bold');
-        doc.setFontSize(9);
+        ensureSpace(16);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(9.5);
         doc.setTextColor(...theme.secondaryColor);
         doc.text(proj.role.trim(), PAD_X, currentY);
-        currentY += 12;
+        currentY += 14;
       }
 
       // Description
       if (proj.description && proj.description.trim()) {
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
+        doc.setFontSize(9.5);
         doc.setTextColor(...theme.secondaryColor);
         const descLines = doc.splitTextToSize(proj.description.trim(), CONTENT_W);
-        ensureSpace(descLines.length * 11 + 4);
+        ensureSpace(descLines.length * 12.5 + 5);
         doc.text(descLines, PAD_X, currentY);
-        currentY += descLines.length * 11 + 4;
+        currentY += descLines.length * 12.5 + 5;
       }
 
       // Technologies
       if (proj.technologies && proj.technologies.trim()) {
-        ensureSpace(14);
+        ensureSpace(16);
         doc.setFont('helvetica', 'bold');
-        doc.setFontSize(8.5);
+        doc.setFontSize(9);
         doc.setTextColor(...theme.secondaryColor);
         doc.text('Technologies: ', PAD_X, currentY);
         const techLabelW = doc.getTextWidth('Technologies: ');
@@ -403,7 +393,7 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
         doc.setTextColor(...theme.mutedColor);
         const techLines = doc.splitTextToSize(proj.technologies.trim(), CONTENT_W - techLabelW);
         doc.text(techLines, PAD_X + techLabelW, currentY);
-        currentY += techLines.length * 11 + 3;
+        currentY += techLines.length * 12 + 5;
       }
 
       // Highlights
@@ -411,16 +401,17 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
         proj.highlights.forEach((hl) => {
           if (!hl || !hl.trim()) return;
           doc.setFont('helvetica', 'normal');
-          doc.setFontSize(9);
+          doc.setFontSize(9.5);
           doc.setTextColor(...theme.secondaryColor);
           const hlLines = doc.splitTextToSize(hl.trim(), CONTENT_W - 16);
-          ensureSpace(hlLines.length * 11 + 3);
+          ensureSpace(hlLines.length * 12.5 + 4);
           doc.text('•', PAD_X + 4, currentY);
           doc.text(hlLines, PAD_X + 14, currentY);
-          currentY += hlLines.length * 11 + 3;
+          currentY += hlLines.length * 12.5 + 4;
         });
       }
-      currentY += 6;
+      // Generous breathing room between projects
+      currentY += 14;
     });
     currentY += 4;
   }
@@ -431,7 +422,7 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
 
     skills.forEach((sk) => {
       if (!sk.items || !sk.items.trim()) return;
-      ensureSpace(16);
+      ensureSpace(20);
 
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9.5);
@@ -444,9 +435,9 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
       doc.setTextColor(...theme.secondaryColor);
       const itemLines = doc.splitTextToSize(sk.items.trim(), CONTENT_W - prefixW);
       doc.text(itemLines, PAD_X + prefixW, currentY);
-      currentY += itemLines.length * 12 + 3;
+      currentY += itemLines.length * 13 + 6;
     });
-    currentY += 6;
+    currentY += 10;
   }
 
   // ================= 7. CERTIFICATIONS =================
@@ -454,7 +445,7 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
     renderSectionHeading('Certifications');
 
     certifications.forEach((c) => {
-      ensureSpace(16);
+      ensureSpace(20);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9.5);
       doc.setTextColor(...theme.primaryColor);
@@ -464,7 +455,7 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
         const nw = doc.getTextWidth(c.name || 'Certification');
         doc.setFont('helvetica', 'normal');
         doc.setTextColor(...theme.mutedColor);
-        doc.text(` — ${c.issuer.trim()}`, PAD_X + nw, currentY);
+        doc.text(` - ${c.issuer.trim()}`, PAD_X + nw, currentY);
       }
 
       const dateStr = [c.issueMonth, c.issueYear].filter(Boolean).join(' ');
@@ -474,9 +465,9 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
         doc.setTextColor(...theme.mutedColor);
         doc.text(dateStr, PAD_X + CONTENT_W, currentY, { align: 'right' });
       }
-      currentY += 13;
+      currentY += 16;
     });
-    currentY += 6;
+    currentY += 8;
   }
 
   // ================= 8. LANGUAGES =================
@@ -484,7 +475,7 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
     renderSectionHeading('Languages');
 
     languages.forEach((l) => {
-      ensureSpace(16);
+      ensureSpace(20);
       doc.setFont('helvetica', 'bold');
       doc.setFontSize(9.5);
       doc.setTextColor(...theme.primaryColor);
@@ -496,9 +487,9 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
         doc.setTextColor(...theme.mutedColor);
         doc.text(` (${l.proficiency.trim()})`, PAD_X + nw, currentY);
       }
-      currentY += 13;
+      currentY += 16;
     });
-    currentY += 6;
+    currentY += 8;
   }
 
   // ================= 9. CUSTOM SECTIONS =================
@@ -507,56 +498,56 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
 
     cs.items.forEach((item) => {
       const period = formatPeriod(item.startMonth, item.startYear, item.endMonth, item.endYear, item.isCurrent);
-      ensureSpace(24);
+      ensureSpace(30);
 
       doc.setFont('helvetica', 'bold');
-      doc.setFontSize(10);
+      doc.setFontSize(10.5);
       doc.setTextColor(...theme.primaryColor);
       doc.text(item.title || 'Title', PAD_X, currentY);
 
       if (period) {
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
+        doc.setFontSize(9.5);
         doc.setTextColor(...theme.mutedColor);
         doc.text(period, PAD_X + CONTENT_W, currentY, { align: 'right' });
       }
-      currentY += 12;
+      currentY += 14;
 
       if (item.subtitle && item.subtitle.trim()) {
-        ensureSpace(14);
+        ensureSpace(16);
         doc.setFont('helvetica', 'italic');
-        doc.setFontSize(9);
+        doc.setFontSize(9.5);
         doc.setTextColor(...theme.mutedColor);
         doc.text(item.subtitle.trim(), PAD_X, currentY);
-        currentY += 12;
+        currentY += 14;
       }
 
       if (item.description && item.description.trim()) {
         doc.setFont('helvetica', 'normal');
-        doc.setFontSize(9);
+        doc.setFontSize(9.5);
         doc.setTextColor(...theme.secondaryColor);
         const descLines = doc.splitTextToSize(item.description.trim(), CONTENT_W);
-        ensureSpace(descLines.length * 11 + 4);
+        ensureSpace(descLines.length * 12.5 + 5);
         doc.text(descLines, PAD_X, currentY);
-        currentY += descLines.length * 11 + 4;
+        currentY += descLines.length * 12.5 + 5;
       }
 
       if (item.bullets && item.bullets.length > 0) {
         item.bullets.forEach((b) => {
           if (!b || !b.trim()) return;
           doc.setFont('helvetica', 'normal');
-          doc.setFontSize(9);
+          doc.setFontSize(9.5);
           doc.setTextColor(...theme.secondaryColor);
           const bLines = doc.splitTextToSize(b.trim(), CONTENT_W - 16);
-          ensureSpace(bLines.length * 11 + 3);
+          ensureSpace(bLines.length * 12.5 + 4);
           doc.text('•', PAD_X + 4, currentY);
           doc.text(bLines, PAD_X + 14, currentY);
-          currentY += bLines.length * 11 + 3;
+          currentY += bLines.length * 12.5 + 4;
         });
       }
-      currentY += 6;
+      currentY += 14;
     });
-    currentY += 4;
+    currentY += 6;
   });
 
   // ================= 10. FOOTERS ON EVERY PAGE =================
@@ -565,13 +556,13 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
     doc.setPage(p);
     doc.setDrawColor(...theme.lineColor);
     doc.setLineWidth(0.5);
-    doc.line(PAD_X, PAGE_H - PAD_Y + 2, PAD_X + CONTENT_W, PAGE_H - PAD_Y + 2);
+    doc.line(PAD_X, PAGE_H - PAD_Y + 4, PAD_X + CONTENT_W, PAGE_H - PAD_Y + 4);
 
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.5);
     doc.setTextColor(...theme.mutedColor);
-    doc.text(rawName, PAD_X, PAGE_H - PAD_Y + 14);
-    doc.text(`Page ${p} of ${totalPages}`, PAD_X + CONTENT_W, PAGE_H - PAD_Y + 14, { align: 'right' });
+    doc.text(rawName, PAD_X, PAGE_H - PAD_Y + 16);
+    doc.text(`Page ${p} of ${totalPages}`, PAD_X + CONTENT_W, PAGE_H - PAD_Y + 16, { align: 'right' });
   }
 
   return doc;
@@ -579,7 +570,7 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
 
 /**
  * Downloads the active CV as a 100% pixel-perfect vector A4 PDF.
- * Never blank, crystal clear, fast, and 100% identical to the preview layout.
+ * Never blank, crystal clear, fast, and 100% identical to the preview layout with generous spacing.
  */
 export async function downloadCVAsPDF(
   cvOrContainerId: CVDocument | string = 'cv-document-container',
@@ -594,7 +585,6 @@ export async function downloadCVAsPDF(
     } else if (explicitCV && explicitCV.id) {
       cvToRender = explicitCV;
     } else if (typeof window !== 'undefined') {
-      // Try resolving from URL /cv/:id
       const match = window.location.pathname.match(/\/cv\/([^/]+)/);
       if (match && match[1]) {
         cvToRender = getCVById(match[1]);

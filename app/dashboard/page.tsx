@@ -34,6 +34,10 @@ export default function DashboardPage() {
   // Active dropdown id
   const [activeMenuId, setActiveMenuId] = useState<string | null>(null);
 
+  useEffect(() => {
+    loadDocs();
+  }, []);
+
   const loadDocs = () => {
     const list = getAllCVs();
     setDocuments(list);
