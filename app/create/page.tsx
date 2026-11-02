@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { createAndSaveCV } from '@/lib/storage';
 import { FileText, ArrowRight, ArrowLeft } from 'lucide-react';
 
@@ -36,9 +37,14 @@ export default function CreateCVPage() {
       {/* Creation Card */}
       <div className="bg-white border border-neutral-200/80 rounded-3xl shadow-xl p-6 sm:p-8 max-w-md w-full space-y-6">
         <div className="space-y-1.5 text-center">
-          <div className="w-12 h-12 rounded-2xl bg-neutral-900 text-white flex items-center justify-center mx-auto mb-3 shadow-xs">
-            <FileText className="w-5 h-5 stroke-[1.5]" />
-          </div>
+          <Image
+            src="/assets/aistudio/sudarah_logo_square.png"
+            alt="CV Sudarah Sontoloyoh"
+            width={64}
+            height={64}
+            className="w-16 h-16 rounded-full object-cover mx-auto mb-3 shadow-xs border border-neutral-200/60"
+            referrerPolicy="no-referrer"
+          />
           <h1 className="text-xl font-semibold tracking-tight text-neutral-950">
             Create New CV Document
           </h1>

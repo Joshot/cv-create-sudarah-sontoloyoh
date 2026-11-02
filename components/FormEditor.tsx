@@ -296,7 +296,10 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
   };
 
   return (
-    <div className="flex-1 bg-white p-4 sm:p-6 lg:p-8 overflow-y-auto no-print font-sans">
+    <div
+      className="flex-1 min-h-0 h-full bg-white p-4 sm:p-6 lg:p-8 overflow-y-auto no-print font-sans touch-pan-y overscroll-contain pb-28"
+      style={{ WebkitOverflowScrolling: 'touch' }}
+    >
       <div className="max-w-2xl mx-auto space-y-8">
         {/* Apple-style Section Management Control Center */}
         <div className="bg-neutral-50/80 border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">

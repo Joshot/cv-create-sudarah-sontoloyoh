@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, use } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { CVDocument, TemplateId } from '@/lib/types';
 import { getCVById, saveCV } from '@/lib/storage';
 import { FormEditor } from '@/components/FormEditor';
@@ -27,8 +28,17 @@ export default function CVEditorPage({
   const cvId = unwrappedParams.id;
   const router = useRouter();
 
+  const isClient = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false
+  );
+
   const [cv, setCv] = useState<CVDocument | null>(() => {
-    return getCVById(cvId);
+    if (typeof window !== 'undefined') {
+      return getCVById(cvId);
+    }
+    return null;
   });
   const [activeTab, setActiveTab] = useState<'edit' | 'preview'>('edit');
   const [saveStatus, setSaveStatus] = useState<'saved' | 'saving' | 'error'>('saved');
@@ -63,10 +73,24 @@ export default function CVEditorPage({
   const handleDownload = async () => {
     if (!cv) return;
     setIsExporting(true);
-    const safeTitle = (cv.title || 'CV_Document').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
+    // On mobile screens, if user is on edit tab, switch to preview so that page measurements are available
+    if (activeTab !== 'preview' && typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setActiveTab('preview');
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    const safeTitle = (cv.title || 'CV_Sudarah_Sontoloyoh').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
     await downloadCVAsPDF('cv-document-container', `${safeTitle}.pdf`);
     setIsExporting(false);
   };
+
+  if (!isClient) {
+    return (
+      <div className="min-h-screen bg-neutral-50 flex flex-col items-center justify-center p-6 text-center font-sans">
+        <Loader2 className="w-5 h-5 animate-spin text-neutral-400 mb-2" />
+        <span className="text-xs text-neutral-400">Loading document...</span>
+      </div>
+    );
+  }
 
   if (!cv) {
     return (
@@ -88,28 +112,38 @@ export default function CVEditorPage({
   }
 
   return (
-    <div className="flex flex-col h-screen overflow-hidden bg-neutral-50 font-sans text-neutral-900">
+    <div className="flex flex-col h-screen h-[100dvh] min-h-0 overflow-hidden bg-neutral-50 font-sans text-neutral-900">
       {/* Top Navigation Bar */}
       <header className="sticky top-0 z-30 bg-white border-b border-neutral-200/80 px-4 sm:px-6 h-14 flex items-center justify-between gap-3 shrink-0 no-print">
-        {/* Left: Back & Document Title */}
+        {/* Left: Back, Logo & Document Title */}
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href="/dashboard"
-            className="flex items-center gap-1 text-xs font-medium text-neutral-500 hover:text-neutral-900 transition-colors shrink-0"
-            title="Back to Dashboard"
+            className="flex items-center gap-2 text-xs font-medium text-neutral-500 hover:text-neutral-900 transition-colors shrink-0"
+            title="CV Sudarah Sontoloyoh - Dashboard"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span className="hidden sm:inline">Dashboard</span>
+            <Image
+              src="/assets/aistudio/sudarah_logo_square.png"
+              alt="CV Sudarah Sontoloyoh"
+              width={28}
+              height={28}
+              className="w-7 h-7 rounded-full object-cover shadow-2xs border border-neutral-200/60"
+              referrerPolicy="no-referrer"
+            />
+            <span className="hidden sm:inline font-semibold text-neutral-800">
+              CV Sudarah Sontoloyoh
+            </span>
           </Link>
 
-          <div className="h-4 w-px bg-neutral-200 shrink-0" />
+          <div className="h-4 w-px bg-neutral-200 shrink-0 hidden sm:block" />
 
-          {/* Editable Document Title */}
+          {/* Editable Document Title (Visible on tablet and desktop) */}
           <input
             type="text"
             value={cv.title}
             onChange={(e) => handleCVChange({ ...cv, title: e.target.value })}
-            className="text-xs sm:text-sm font-semibold text-neutral-900 bg-transparent hover:bg-neutral-50 focus:bg-white border border-transparent hover:border-neutral-200 focus:border-neutral-300 rounded-lg px-2 py-1 truncate max-w-[150px] sm:max-w-xs transition-colors"
+            className="hidden sm:block text-xs sm:text-sm font-semibold text-neutral-900 bg-transparent hover:bg-neutral-50 focus:bg-white border border-transparent hover:border-neutral-200 focus:border-neutral-300 rounded-lg px-2 py-1 truncate max-w-[140px] md:max-w-xs transition-colors"
             placeholder="Document Name"
             title="Click to rename document"
           />
@@ -186,20 +220,21 @@ export default function CVEditorPage({
       </header>
 
       {/* Main Workspace */}
-      <div className="flex-1 flex overflow-hidden">
+      <div className="flex-1 min-h-0 flex overflow-hidden">
         {/* Desktop Split Workspace */}
-        <div className="hidden lg:flex flex-1 overflow-hidden">
+        <div className="hidden lg:flex flex-1 min-h-0 overflow-hidden">
           <FormEditor cv={cv} onChange={handleCVChange} />
           <PreviewContainer cv={cv} onTemplateChange={handleTemplateChange} />
         </div>
 
         {/* Mobile / Tablet Tabbed Workspace */}
-        <div className="flex lg:hidden flex-1 overflow-hidden">
-          {activeTab === 'edit' ? (
+        <div className="flex lg:hidden flex-1 min-h-0 overflow-hidden relative">
+          <div className={`h-full w-full min-h-0 overflow-hidden flex flex-col ${activeTab === 'edit' ? 'flex' : 'hidden'}`}>
             <FormEditor cv={cv} onChange={handleCVChange} />
-          ) : (
+          </div>
+          <div className={`h-full w-full min-h-0 overflow-hidden flex flex-col ${activeTab === 'preview' ? 'flex' : 'hidden'}`}>
             <PreviewContainer cv={cv} onTemplateChange={handleTemplateChange} />
-          )}
+          </div>
         </div>
       </div>
     </div>

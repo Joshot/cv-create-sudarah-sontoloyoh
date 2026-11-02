@@ -2,17 +2,23 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Dynamic CV & Resume Builder',
-  description: 'Create, customize, and export professional ATS-ready resumes and CVs with real-time preview and intelligent section management.',
+  title: 'CV Sudarah Sontoloyoh',
+  description: 'Aplikasi pembuatan CV profesional universal dan ATS-ready dengan auto-save lokal dan ekspor PDF langsung.',
+  icons: {
+    icon: '/assets/aistudio/sudarah_logo_square.png',
+    apple: '/assets/aistudio/sudarah_logo_square.png',
+  },
   openGraph: {
-    title: 'Dynamic CV & Resume Builder',
-    description: 'Create, customize, and export professional ATS-ready resumes and CVs with real-time preview and intelligent section management.',
+    title: 'CV Sudarah Sontoloyoh',
+    description: 'Aplikasi pembuatan CV profesional universal dan ATS-ready dengan auto-save lokal dan ekspor PDF langsung.',
     type: 'website',
+    images: ['/assets/aistudio/sudarah_logo_square.png'],
   },
   twitter: {
-    card: 'summary_large_image',
-    title: 'Dynamic CV & Resume Builder',
-    description: 'Create, customize, and export professional ATS-ready resumes and CVs with real-time preview and intelligent section management.',
+    card: 'summary',
+    title: 'CV Sudarah Sontoloyoh',
+    description: 'Aplikasi pembuatan CV profesional universal dan ATS-ready dengan auto-save lokal dan ekspor PDF langsung.',
+    images: ['/assets/aistudio/sudarah_logo_square.png'],
   },
 };
 
@@ -22,8 +28,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className="h-full bg-slate-50 text-slate-900 antialiased">
-      <body className="min-h-full flex flex-col font-sans" suppressHydrationWarning>
+    <html lang="id" className="h-full" style={{ backgroundColor: '#f8fafc', color: '#0f172a' }}>
+      <head>
+        <link rel="icon" href="/assets/aistudio/sudarah_logo_square.png" type="image/png" />
+      </head>
+      <body
+        className="min-h-full flex flex-col font-sans"
+        style={{ backgroundColor: '#f8fafc', color: '#0f172a' }}
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>

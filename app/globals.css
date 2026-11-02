@@ -1,9 +1,25 @@
 @import "tailwindcss";
 
 @layer base {
+  html, body {
+    background-color: #f8fafc;
+    color: #0f172a;
+    border-color: rgb(226 232 240);
+  }
   * {
     border-color: rgb(226 232 240);
   }
+}
+
+/* Ensure CV document container and pages use safe RGB/hex colors */
+.cv-a4-page {
+  background-color: #ffffff !important;
+  color: #171717 !important;
+  border-color: #e5e5e5 !important;
+}
+
+.cv-a4-page * {
+  border-color: inherit;
 }
 
 @media print {

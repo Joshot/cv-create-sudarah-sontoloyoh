@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { CVDocument } from '@/lib/types';
 import { getAllCVs, duplicateCV, renameCV, deleteCV } from '@/lib/storage';
@@ -79,11 +80,16 @@ export default function DashboardPage() {
       {/* Apple-style Minimal Navigation */}
       <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-neutral-200/80 px-4 sm:px-8 h-16 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-neutral-900 text-white flex items-center justify-center shadow-xs">
-            <FileText className="w-4 h-4" />
-          </div>
+          <Image
+            src="/assets/aistudio/sudarah_logo_square.png"
+            alt="CV Sudarah Sontoloyoh"
+            width={36}
+            height={36}
+            className="w-9 h-9 rounded-full object-cover shadow-xs border border-neutral-200/60"
+            referrerPolicy="no-referrer"
+          />
           <span className="text-sm font-semibold tracking-tight text-neutral-900">
-            CV Management Studio
+            CV Sudarah Sontoloyoh
           </span>
         </div>
 

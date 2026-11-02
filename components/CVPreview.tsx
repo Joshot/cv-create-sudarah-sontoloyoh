@@ -2,18 +2,15 @@
 
 import React from 'react';
 import { CVDocument } from '@/lib/types';
+import { paginateCV } from '@/lib/pagination';
 import {
-  PDFPage,
-  PDFHeader,
-  PDFSection,
-  PDFExperienceItem,
-  PDFEducationItem,
-  PDFProjectItem,
-  PDFSkillItem,
-  PDFCertificationItem,
-  PDFLanguageItem,
-  PDFCustomSectionItem,
-} from './pdf/PDFComponents';
+  ClassicTemplate,
+  ModernTemplate,
+  MinimalistTemplate,
+  ExecutiveTemplate,
+  CreativeTemplate,
+  AcademicTemplate,
+} from './templates';
 import { FileText } from 'lucide-react';
 
 interface CVPreviewProps {
@@ -45,162 +42,67 @@ export function CVPreview({ cv, scale = 1 }: CVPreviewProps) {
     !showLangs &&
     activeCustomSections.length === 0;
 
-  // Multi-page split check
-  const needsSecondPage =
-    (experience.length >= 3) ||
-    (experience.length >= 2 && projects.length >= 2) ||
-    (experience.length + education.length + projects.length > 5);
+  const pages = paginateCV(cv);
+  const totalPages = pages.length;
+
+  const renderTemplateContent = () => {
+    if (isCompletelyEmpty) {
+      return (
+        <div className="flex flex-col items-center">
+          <div className="text-[11px] font-mono tracking-widest text-neutral-400 mb-2 uppercase select-none">
+            Page 1 of 1
+          </div>
+          <div
+            id="cv-page-1"
+            className="cv-a4-page bg-white shadow-xl border border-neutral-200 text-neutral-900 p-12 font-sans relative overflow-hidden flex flex-col items-center justify-center text-center"
+            style={{
+              width: '210mm',
+              minHeight: '297mm',
+              maxHeight: '297mm',
+              boxSizing: 'border-box',
+            }}
+          >
+            <div className="w-12 h-12 rounded-2xl bg-neutral-100 flex items-center justify-center text-neutral-400 mb-3">
+              <FileText className="w-6 h-6 stroke-[1.5]" />
+            </div>
+            <h3 className="text-sm font-semibold text-neutral-800 mb-1">
+              Document is Empty
+            </h3>
+            <p className="text-xs text-neutral-400 max-w-xs leading-relaxed">
+              Fill in your details in the editor. Your changes will automatically appear here with multi-page pagination.
+            </p>
+          </div>
+        </div>
+      );
+    }
+
+    switch (cv.template) {
+      case 'modern':
+        return <ModernTemplate cv={cv} pages={pages} totalPages={totalPages} />;
+      case 'minimalist':
+        return <MinimalistTemplate cv={cv} pages={pages} totalPages={totalPages} />;
+      case 'executive':
+        return <ExecutiveTemplate cv={cv} pages={pages} totalPages={totalPages} />;
+      case 'creative':
+        return <CreativeTemplate cv={cv} pages={pages} totalPages={totalPages} />;
+      case 'academic':
+        return <AcademicTemplate cv={cv} pages={pages} totalPages={totalPages} />;
+      case 'classic':
+      default:
+        return <ClassicTemplate cv={cv} pages={pages} totalPages={totalPages} />;
+    }
+  };
 
   return (
     <div
       id="cv-document-container"
-      className="space-y-8 flex flex-col items-center"
+      className="space-y-10 flex flex-col items-center select-none"
       style={{
         transform: `scale(${scale})`,
         transformOrigin: 'top center',
       }}
     >
-      {/* PAGE 1 */}
-      <PDFPage pageNumber={1} id="cv-page-1">
-        {isCompletelyEmpty ? (
-          <div className="h-full flex flex-col items-center justify-center p-12 text-center text-neutral-400 border-2 border-dashed border-neutral-100 rounded-2xl min-h-[900px]">
-            <div className="w-12 h-12 rounded-2xl bg-neutral-50 flex items-center justify-center text-neutral-300 mb-3">
-              <FileText className="w-6 h-6 stroke-[1.5]" />
-            </div>
-            <h3 className="text-sm font-medium text-neutral-600 mb-1">
-              Your Document is Empty
-            </h3>
-            <p className="text-xs text-neutral-400 max-w-xs leading-relaxed">
-              Fill in your details in the editor. Your changes will automatically appear here in real time.
-            </p>
-          </div>
-        ) : (
-          <div>
-            <PDFHeader cv={cv} />
-
-            {showSummary && (
-              <div className="mb-4 text-[11.5px] leading-relaxed text-neutral-700 text-justify">
-                <p>{personal.summary}</p>
-              </div>
-            )}
-
-            {showExp && (
-              <PDFSection title="Work Experience">
-                {experience.map((exp) => (
-                  <PDFExperienceItem key={exp.id} item={exp} />
-                ))}
-              </PDFSection>
-            )}
-
-            {showEdu && (
-              <PDFSection title="Education">
-                {education.map((edu) => (
-                  <PDFEducationItem key={edu.id} item={edu} />
-                ))}
-              </PDFSection>
-            )}
-
-            {!needsSecondPage && (
-              <>
-                {showProj && (
-                  <PDFSection title="Projects">
-                    {projects.map((proj) => (
-                      <PDFProjectItem key={proj.id} item={proj} />
-                    ))}
-                  </PDFSection>
-                )}
-
-                {showSkills && (
-                  <PDFSection title="Skills">
-                    {skills
-                      .filter((s) => s.items.trim())
-                      .map((sk) => (
-                        <PDFSkillItem key={sk.id} item={sk} />
-                      ))}
-                  </PDFSection>
-                )}
-
-                {showCerts && (
-                  <PDFSection title="Certifications">
-                    {certifications.map((c) => (
-                      <PDFCertificationItem key={c.id} item={c} />
-                    ))}
-                  </PDFSection>
-                )}
-
-                {showLangs && (
-                  <PDFSection title="Languages">
-                    <div className="grid grid-cols-2 gap-2">
-                      {languages.map((l) => (
-                        <PDFLanguageItem key={l.id} item={l} />
-                      ))}
-                    </div>
-                  </PDFSection>
-                )}
-
-                {activeCustomSections.map((cs) => (
-                  <PDFSection key={cs.id} title={cs.title}>
-                    {cs.items.map((item) => (
-                      <PDFCustomSectionItem key={item.id} item={item} />
-                    ))}
-                  </PDFSection>
-                ))}
-              </>
-            )}
-          </div>
-        )}
-      </PDFPage>
-
-      {/* PAGE 2 (If content overflows) */}
-      {!isCompletelyEmpty && needsSecondPage && (
-        <PDFPage pageNumber={2} id="cv-page-2">
-          <div>
-            {showProj && (
-              <PDFSection title="Projects">
-                {projects.map((proj) => (
-                  <PDFProjectItem key={proj.id} item={proj} />
-                ))}
-              </PDFSection>
-            )}
-
-            {showSkills && (
-              <PDFSection title="Skills">
-                {skills
-                  .filter((s) => s.items.trim())
-                  .map((sk) => (
-                    <PDFSkillItem key={sk.id} item={sk} />
-                  ))}
-              </PDFSection>
-            )}
-
-            {showCerts && (
-              <PDFSection title="Certifications">
-                {certifications.map((c) => (
-                  <PDFCertificationItem key={c.id} item={c} />
-                ))}
-              </PDFSection>
-            )}
-
-            {showLangs && (
-              <PDFSection title="Languages">
-                <div className="grid grid-cols-2 gap-2">
-                  {languages.map((l) => (
-                    <PDFLanguageItem key={l.id} item={l} />
-                  ))}
-                </div>
-              </PDFSection>
-            )}
-
-            {activeCustomSections.map((cs) => (
-              <PDFSection key={cs.id} title={cs.title}>
-                {cs.items.map((item) => (
-                  <PDFCustomSectionItem key={item.id} item={item} />
-                ))}
-              </PDFSection>
-            ))}
-          </div>
-        </PDFPage>
-      )}
+      {renderTemplateContent()}
     </div>
   );
 }

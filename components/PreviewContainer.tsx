@@ -3,77 +3,119 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { CVDocument, TemplateId } from '@/lib/types';
 import { CVPreview } from './CVPreview';
-import { ZoomIn, ZoomOut, Maximize2, Download, Loader2 } from 'lucide-react';
-import { downloadCVAsPDF } from '@/lib/pdf-export';
+import { ZoomIn, ZoomOut, Maximize2, ChevronDown, Check } from 'lucide-react';
 
 interface PreviewContainerProps {
   cv: CVDocument;
   onTemplateChange: (t: TemplateId) => void;
 }
 
-const TEMPLATES: { id: TemplateId; label: string }[] = [
-  { id: 'classic', label: 'Classic' },
-  { id: 'modern', label: 'Modern' },
-  { id: 'minimalist', label: 'Minimalist' },
-  { id: 'executive', label: 'Executive' },
-  { id: 'creative', label: 'Creative' },
-  { id: 'academic', label: 'Academic' },
+const TEMPLATES: { id: TemplateId; label: string; desc: string }[] = [
+  { id: 'classic', label: 'Classic Corporate', desc: 'Traditional formal layout' },
+  { id: 'modern', label: 'Modern Sleek', desc: 'Contemporary crisp headers' },
+  { id: 'minimalist', label: 'Minimalist Swiss', desc: 'Pure typography and white space' },
+  { id: 'executive', label: 'Executive Leadership', desc: 'Bold commanding hierarchy' },
+  { id: 'creative', label: 'Creative Design', desc: 'Clean modern flair for creatives' },
+  { id: 'academic', label: 'Academic Curriculum', desc: 'Structured research and publications' },
 ];
 
 export function PreviewContainer({ cv, onTemplateChange }: PreviewContainerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [zoom, setZoom] = useState<number>(0.55);
-  const [isExporting, setIsExporting] = useState<boolean>(false);
+  const [isDropdownOpen, setIsDropdownOpen] = useState<boolean>(false);
+  const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Close dropdown on outside click
   useEffect(() => {
-    const handleResize = () => {
+    const handleClickOutside = (e: MouseEvent) => {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setIsDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Compute responsive auto zoom based on container width
+  useEffect(() => {
+    const computeAutoZoom = () => {
       if (containerRef.current) {
-        const availableWidth = containerRef.current.clientWidth - 32;
+        const availableWidth = containerRef.current.clientWidth - 24;
         const a4WidthPx = 794;
-        const calculatedZoom = Math.min(1.0, Math.max(0.35, Number((availableWidth / a4WidthPx).toFixed(2))));
+        const calculatedZoom = Math.min(1.0, Math.max(0.32, Number((availableWidth / a4WidthPx).toFixed(2))));
         setZoom(calculatedZoom);
       }
     };
-    handleResize();
-    window.addEventListener('resize', handleResize);
-    return () => window.removeEventListener('resize', handleResize);
+
+    computeAutoZoom();
+    // Allow slight delay for layout stabilization on tab switch
+    const timer = setTimeout(computeAutoZoom, 150);
+    window.addEventListener('resize', computeAutoZoom);
+    return () => {
+      clearTimeout(timer);
+      window.removeEventListener('resize', computeAutoZoom);
+    };
   }, []);
 
-  const handleDownload = async () => {
-    setIsExporting(true);
-    const safeTitle = (cv.title || 'CV_Document').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
-    await downloadCVAsPDF('cv-document-container', `${safeTitle}.pdf`);
-    setIsExporting(false);
-  };
+  const currentTemplate = TEMPLATES.find((t) => t.id === cv.template) || TEMPLATES[0];
 
   return (
-    <div className="flex-1 bg-neutral-100 flex flex-col h-full overflow-hidden border-l border-neutral-200">
+    <div className="flex-1 bg-neutral-100 flex flex-col h-full min-h-0 overflow-hidden border-l border-neutral-200">
       {/* Top Preview Control Bar */}
-      <div className="h-13 bg-white border-b border-neutral-200 px-4 flex items-center justify-between gap-3 shrink-0 no-print">
-        {/* Template Selector */}
-        <div className="flex items-center gap-1.5 overflow-x-auto py-1">
-          <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider hidden sm:inline">
-            Template:
-          </span>
-          <div className="flex bg-neutral-100 p-0.5 rounded-lg border border-neutral-200/60">
-            {TEMPLATES.map((t) => (
-              <button
-                key={t.id}
-                onClick={() => onTemplateChange(t.id)}
-                className={`px-2.5 py-1 rounded-md text-xs font-medium transition-all ${
-                  cv.template === t.id
-                    ? 'bg-white text-neutral-900 shadow-2xs font-semibold'
-                    : 'text-neutral-500 hover:text-neutral-900'
-                }`}
-              >
-                {t.label}
-              </button>
-            ))}
+      <div className="h-13 bg-white border-b border-neutral-200 px-3 sm:px-5 flex items-center justify-between gap-3 shrink-0 no-print z-20">
+        {/* Template Selector Dropdown */}
+        <div className="relative" ref={dropdownRef}>
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] font-semibold text-neutral-400 uppercase tracking-wider hidden sm:inline">
+              Template:
+            </span>
+            <button
+              type="button"
+              onClick={() => setIsDropdownOpen(!isDropdownOpen)}
+              className="flex items-center gap-2 px-3 py-1.5 bg-neutral-50 hover:bg-neutral-100 active:bg-neutral-200 border border-neutral-200 rounded-xl text-xs font-semibold text-neutral-800 transition-all shadow-2xs"
+            >
+              <div className="w-2 h-2 rounded-full bg-neutral-900 shrink-0" />
+              <span>{currentTemplate.label}</span>
+              <ChevronDown className={`w-3.5 h-3.5 text-neutral-500 transition-transform ${isDropdownOpen ? 'rotate-180' : ''}`} />
+            </button>
           </div>
+
+          {/* Dropdown Menu */}
+          {isDropdownOpen && (
+            <div className="absolute top-full left-0 mt-1.5 w-64 bg-white border border-neutral-200 rounded-xl shadow-xl py-1.5 z-50 animate-in fade-in zoom-in-95 duration-100">
+              <div className="px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-neutral-400 border-b border-neutral-100">
+                Choose CV Template
+              </div>
+              <div className="max-h-72 overflow-y-auto py-1">
+                {TEMPLATES.map((t) => {
+                  const isSelected = cv.template === t.id;
+                  return (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => {
+                        onTemplateChange(t.id);
+                        setIsDropdownOpen(false);
+                      }}
+                      className={`w-full text-left px-3 py-2 flex items-center justify-between hover:bg-neutral-50 transition-colors ${
+                        isSelected ? 'bg-neutral-50 font-semibold text-neutral-950' : 'text-neutral-700'
+                      }`}
+                    >
+                      <div>
+                        <div className="text-xs font-medium text-neutral-900">{t.label}</div>
+                        <div className="text-[10px] text-neutral-400 leading-tight">{t.desc}</div>
+                      </div>
+                      {isSelected && <Check className="w-3.5 h-3.5 text-neutral-900 shrink-0" />}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
         </div>
 
-        {/* Zoom Controls & Direct Download */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        {/* Zoom Controls (Single, clean controls - NO duplicate download button!) */}
+        <div className="flex items-center gap-1 shrink-0">
           <button
             onClick={() => setZoom((z) => Math.max(0.3, Number((z - 0.08).toFixed(2))))}
             className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors"
@@ -81,7 +123,7 @@ export function PreviewContainer({ cv, onTemplateChange }: PreviewContainerProps
           >
             <ZoomOut className="w-4 h-4" />
           </button>
-          <span className="text-xs font-mono font-medium text-neutral-600 w-9 text-center">
+          <span className="text-xs font-mono font-medium text-neutral-600 w-10 text-center select-none">
             {Math.round(zoom * 100)}%
           </span>
           <button
@@ -94,8 +136,8 @@ export function PreviewContainer({ cv, onTemplateChange }: PreviewContainerProps
           <button
             onClick={() => {
               if (containerRef.current) {
-                const availableWidth = containerRef.current.clientWidth - 32;
-                setZoom(Math.min(1.0, Math.max(0.35, Number((availableWidth / 794).toFixed(2)))));
+                const availableWidth = containerRef.current.clientWidth - 24;
+                setZoom(Math.min(1.0, Math.max(0.32, Number((availableWidth / 794).toFixed(2)))));
               }
             }}
             className="p-1.5 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors"
@@ -103,37 +145,20 @@ export function PreviewContainer({ cv, onTemplateChange }: PreviewContainerProps
           >
             <Maximize2 className="w-4 h-4" />
           </button>
-
-          <div className="h-4 w-px bg-neutral-200 mx-1" />
-
-          <button
-            onClick={handleDownload}
-            disabled={isExporting}
-            className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-lg shadow-xs transition-colors disabled:opacity-50"
-          >
-            {isExporting ? (
-              <>
-                <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Exporting...</span>
-              </>
-            ) : (
-              <>
-                <Download className="w-3.5 h-3.5" />
-                <span>Download PDF</span>
-              </>
-            )}
-          </button>
         </div>
       </div>
 
       {/* Sheet Preview Scrollport */}
       <div
         ref={containerRef}
-        className="flex-1 overflow-auto p-4 sm:p-6 flex justify-center items-start bg-neutral-200/50"
+        className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden p-3 sm:p-6 flex justify-center items-start bg-neutral-200/50 touch-pan-y"
+        style={{
+          WebkitOverflowScrolling: 'touch',
+        }}
       >
         <div
           id="cv-preview-root"
-          className="transition-transform duration-100 origin-top flex flex-col items-center"
+          className="transition-transform duration-100 origin-top flex flex-col items-center pb-16"
         >
           <CVPreview cv={cv} scale={zoom} />
         </div>
