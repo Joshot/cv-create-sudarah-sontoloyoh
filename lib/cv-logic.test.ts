@@ -1,19 +1,30 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { formatDateRange } from './cv-logic';
-import { getBlankCV } from './sample-data';
+import { createEmptyCV, formatPeriod, getMonthLabel } from './storage';
 
-test('getBlankCV returns empty personal info and default toggles', () => {
-  const blank = getBlankCV();
-  assert.equal(blank.personal.fullName, '');
-  assert.equal(blank.personal.email, '');
-  assert.equal(blank.toggles.experience, true);
-  assert.equal(blank.experience.length, 0);
-  assert.equal(blank.education.length, 0);
+test('createEmptyCV returns completely empty fields and default toggles', () => {
+  const cv = createEmptyCV('Financial Analyst 2026');
+  assert.equal(cv.title, 'Financial Analyst 2026');
+  assert.equal(cv.personal.fullName, '');
+  assert.equal(cv.personal.email, '');
+  assert.equal(cv.personal.links.length, 0);
+  assert.equal(cv.experience.length, 0);
+  assert.equal(cv.education.length, 0);
+  assert.equal(cv.skills.length, 0);
+  assert.equal(cv.projects.length, 0);
+  assert.equal(cv.toggles.experience, true);
+  assert.equal(cv.toggles.education, true);
 });
 
-test('formatDateRange formats dates cleanly', () => {
-  assert.equal(formatDateRange('November 2025', 'Now', true), 'November 2025 - Now');
-  assert.equal(formatDateRange('2021', '2025', false), '2021 - 2025');
-  assert.equal(formatDateRange('', '', false), '');
+test('getMonthLabel converts month values to short names', () => {
+  assert.equal(getMonthLabel('01'), 'Jan');
+  assert.equal(getMonthLabel('12'), 'Dec');
+  assert.equal(getMonthLabel('unknown'), 'unknown');
+});
+
+test('formatPeriod formats start and end dates accurately', () => {
+  assert.equal(formatPeriod('01', '2024', '12', '2025', false), 'Jan 2024 - Dec 2025');
+  assert.equal(formatPeriod('03', '2023', '', '', true), 'Mar 2023 - Present');
+  assert.equal(formatPeriod('', '2020', '', '2024', false), '2020 - 2024');
+  assert.equal(formatPeriod('', '', '', '', false), '');
 });

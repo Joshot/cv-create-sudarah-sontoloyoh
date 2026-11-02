@@ -1,13 +1,16 @@
-export interface PersonalInfo {
-  fullName: string;
-  jobTitle: string;
-  email: string;
-  phone: string;
-  location: string;
-  website: string;
-  linkedin: string;
-  github: string;
-  summary: string;
+export type TemplateId =
+  | 'classic'
+  | 'modern'
+  | 'minimalist'
+  | 'executive'
+  | 'creative'
+  | 'academic';
+
+export interface DynamicLink {
+  id: string;
+  name: string; // Platform or label name (e.g. LinkedIn, Portfolio, GitHub, Behance, etc.)
+  url: string;
+  enabled: boolean;
 }
 
 export interface ExperienceItem {
@@ -15,8 +18,10 @@ export interface ExperienceItem {
   company: string;
   position: string;
   location: string;
-  startDate: string;
-  endDate: string;
+  startMonth: string;
+  startYear: string;
+  endMonth: string;
+  endYear: string;
   isCurrent: boolean;
   responsibilities: string[];
 }
@@ -27,8 +32,11 @@ export interface EducationItem {
   degree: string;
   major: string;
   location: string;
-  startDate: string;
-  endDate: string;
+  startMonth: string;
+  startYear: string;
+  endMonth: string;
+  endYear: string;
+  isCurrent: boolean;
   gpa: string;
   description: string;
 }
@@ -38,8 +46,11 @@ export interface ProjectItem {
   name: string;
   link: string;
   role: string;
-  startDate: string;
-  endDate: string;
+  startMonth: string;
+  startYear: string;
+  endMonth: string;
+  endYear: string;
+  isCurrent: boolean;
   description: string;
   technologies: string;
   highlights: string[];
@@ -55,7 +66,8 @@ export interface CertificationItem {
   id: string;
   name: string;
   issuer: string;
-  issueDate: string;
+  issueMonth: string;
+  issueYear: string;
   credentialUrl: string;
 }
 
@@ -65,24 +77,59 @@ export interface LanguageItem {
   proficiency: string;
 }
 
+export interface CustomSectionItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  startMonth: string;
+  startYear: string;
+  endMonth: string;
+  endYear: string;
+  isCurrent: boolean;
+  description: string;
+  bullets: string[];
+}
+
+export interface CustomSection {
+  id: string;
+  title: string;
+  enabled: boolean;
+  items: CustomSectionItem[];
+}
+
 export interface SectionToggles {
   summary: boolean;
   experience: boolean;
   education: boolean;
-  projects: boolean;
   skills: boolean;
+  projects: boolean;
   certifications: boolean;
   languages: boolean;
 }
 
-export interface CVData {
+export interface PersonalInfo {
+  fullName: string;
+  jobTitle: string;
+  email: string;
+  phone: string;
+  location: string;
+  summary: string;
+  links: DynamicLink[];
+}
+
+export interface CVDocument {
   id: string;
-  personal: PersonalInfo;
+  title: string; // User's document name, e.g. "Senior Analyst 2026"
+  createdAt: string;
+  updatedAt: string;
+  template: TemplateId;
   toggles: SectionToggles;
+  personal: PersonalInfo;
   experience: ExperienceItem[];
   education: EducationItem[];
-  projects: ProjectItem[];
   skills: SkillCategory[];
+  projects: ProjectItem[];
   certifications: CertificationItem[];
   languages: LanguageItem[];
+  customSections: CustomSection[];
 }
