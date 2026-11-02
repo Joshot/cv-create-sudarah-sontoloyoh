@@ -45,7 +45,7 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                     return (
                       <header key={block.id} className="pb-1">
                         <h1 className="text-3xl font-bold tracking-tight text-neutral-950">
-                          {personal.fullName || 'Joshua Hotama'}
+                          {personal.fullName || 'Your Name'}
                         </h1>
                         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11.5px] text-neutral-700">
                           {personal.jobTitle && (

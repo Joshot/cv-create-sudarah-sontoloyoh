@@ -80,7 +80,7 @@ export default function CVEditorPage({
       await new Promise((resolve) => setTimeout(resolve, 200));
     }
     const safeTitle = (cv.title || 'CV_Sudarah_Sontoloyoh').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
-    await downloadCVAsPDF('cv-document-container', `${safeTitle}.pdf`);
+    await downloadCVAsPDF(cv, `${safeTitle}.pdf`);
     setIsExporting(false);
   };
 
