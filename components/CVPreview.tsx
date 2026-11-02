@@ -56,9 +56,10 @@ export function CVPreview({ cv, scale = 1 }: CVPreviewProps) {
             id="cv-page-1"
             className="cv-a4-page bg-white shadow-xl border border-neutral-200 text-neutral-900 p-12 font-sans relative overflow-hidden flex flex-col items-center justify-center text-center"
             style={{
-              width: '210mm',
-              minHeight: '297mm',
-              maxHeight: '297mm',
+              width: '794px',
+              minHeight: '1123px',
+              maxHeight: '1123px',
+              padding: '42px 44px',
               boxSizing: 'border-box',
             }}
           >

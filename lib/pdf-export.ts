@@ -53,7 +53,7 @@ function getTemplateConfig(template?: string): TemplateConfig {
         showSummaryHeading: true,
         skillTitle: 'TECHNICAL SKILLS',
         contactSeparator: '  •  ',
-        justifyText: false,
+        justifyText: true,
         showFooter: true,
       };
 
@@ -74,7 +74,7 @@ function getTemplateConfig(template?: string): TemplateConfig {
         showSummaryHeading: true,
         skillTitle: 'CORE COMPETENCIES & SKILLS',
         contactSeparator: '  |  ',
-        justifyText: false,
+        justifyText: true,
         showFooter: true,
       };
 
@@ -95,7 +95,7 @@ function getTemplateConfig(template?: string): TemplateConfig {
         showSummaryHeading: false,
         skillTitle: 'SKILLS',
         contactSeparator: '   ·   ',
-        justifyText: false,
+        justifyText: true,
         showFooter: false,
       };
 
@@ -116,7 +116,7 @@ function getTemplateConfig(template?: string): TemplateConfig {
         showSummaryHeading: true,
         skillTitle: 'SKILLS & TOOLKIT',
         contactSeparator: '  •  ',
-        justifyText: false,
+        justifyText: true,
         showFooter: true,
         topBannerColor: [109, 40, 217],
       };
@@ -160,7 +160,7 @@ function getTemplateConfig(template?: string): TemplateConfig {
         showSummaryHeading: false,
         skillTitle: 'Skill', // Persis "Skill" seperti di PDF Anda
         contactSeparator: ' | ',
-        justifyText: false,
+        justifyText: true,
         showFooter: false, // Persis PDF Anda: bersih tanpa footer nomor halaman
       };
   }
@@ -271,17 +271,25 @@ export function generateCVPDF(cv: CVDocument, filename: string = 'Curriculum_Vit
     doc.setFontSize(fontSize);
     doc.setTextColor(...cfg.secondaryColor);
 
-    const bulletIndent = 13;
-    const textIndent = 23;
+    const bulletIndent = cfg.id === 'classic' ? 13 : 4;
+    const textIndent = cfg.id === 'classic' ? 23 : 14;
     const maxW = CONTENT_W - textIndent;
     const lines: string[] = doc.splitTextToSize(text.trim(), maxW);
 
     ensureSpace(lines.length * lineHeight + 2);
     doc.text('•', PAD_X + bulletIndent, currentY);
 
-    lines.forEach((line, i) => {
-      doc.text(line, PAD_X + textIndent, currentY + i * lineHeight);
-    });
+    if (cfg.justifyText && lines.length > 1) {
+      doc.text(text.trim(), PAD_X + textIndent, currentY, {
+        maxWidth: maxW,
+        align: 'justify',
+        lineHeightFactor: lineHeight / fontSize,
+      });
+    } else {
+      lines.forEach((line, i) => {
+        doc.text(line, PAD_X + textIndent, currentY + i * lineHeight);
+      });
+    }
 
     currentY += lines.length * lineHeight + 1.5;
   };
