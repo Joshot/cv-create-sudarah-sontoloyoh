@@ -1,0 +1,8 @@
+{
+  "name": "Dynamic CV & Resume Builder",
+  "description": "Professional, modern, and flexible CV and resume builder with AI analysis, customizable sections, ATS-friendly templates, live preview, and PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
