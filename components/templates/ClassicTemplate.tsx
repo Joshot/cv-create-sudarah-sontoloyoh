@@ -22,14 +22,14 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
       {pages.map((page) => (
         <div key={page.pageNumber} className="flex flex-col items-center">
           {/* Page Indicator Tag */}
-          <div className="text-[11px] font-mono tracking-widest text-neutral-400 mb-2 uppercase select-none flex items-center gap-1.5">
+          <div className="cv-page-indicator no-print text-[11px] font-mono tracking-widest text-neutral-400 mb-2 uppercase select-none flex items-center gap-1.5">
             <span>Page {page.pageNumber} of {totalPages}</span>
           </div>
 
           {/* A4 Sheet Container */}
           <div
             id={`cv-page-${page.pageNumber}`}
-            className="cv-a4-page bg-white shadow-xl border border-neutral-200 text-neutral-900 p-10 sm:p-12 font-sans relative overflow-hidden flex flex-col justify-between"
+            className="cv-a4-page bg-white shadow-xl border border-neutral-200 text-neutral-900 p-12 font-sans relative overflow-hidden flex flex-col justify-between"
             style={{
               width: '210mm',
               minHeight: '297mm',

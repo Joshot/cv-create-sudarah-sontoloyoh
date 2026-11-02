@@ -8,8 +8,6 @@ import {
   EducationItem,
   ProjectItem,
   SkillCategory,
-  CertificationItem,
-  LanguageItem,
   CustomSection,
 } from '@/lib/types';
 import { MonthYearPicker } from './ui/MonthYearPicker';
@@ -20,10 +18,9 @@ import {
   Trash2,
   Sparkles,
   Loader2,
-  ExternalLink,
   Layers,
-  ChevronDown,
-  ChevronUp,
+  AlertCircle,
+  X,
 } from 'lucide-react';
 
 interface FormEditorProps {
@@ -34,6 +31,7 @@ interface FormEditorProps {
 export function FormEditor({ cv, onChange }: FormEditorProps) {
   // AI Loading & Modal State
   const [aiLoadingId, setAiLoadingId] = useState<string | null>(null);
+  const [aiError, setAiError] = useState<string | null>(null);
   const [reviewState, setReviewState] = useState<{
     isOpen: boolean;
     title: string;
@@ -68,6 +66,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
 
     try {
       setAiLoadingId(id);
+      setAiError(null);
       const res = await fetch('/api/gemini/enhance', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -80,20 +79,24 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
       });
 
       const data = await res.json();
-      if (data.result) {
-        setReviewState({
-          isOpen: true,
-          title,
-          original: text,
-          enhanced: data.result,
-          onApply: () => {
-            onApply(data.result);
-            setReviewState((prev) => ({ ...prev, isOpen: false }));
-          },
-        });
+      if (!res.ok || !data.result) {
+        throw new Error(data.error || 'Failed to enhance with AI. Please try again.');
       }
-    } catch (err) {
+
+      setReviewState({
+        isOpen: true,
+        title,
+        original: text,
+        enhanced: data.result,
+        onApply: () => {
+          onApply(data.result);
+          setReviewState((prev) => ({ ...prev, isOpen: false }));
+        },
+      });
+    } catch (err: any) {
       console.error('Enhance failed:', err);
+      setAiError(typeof err === 'string' ? err : err?.message || 'AI Enhancement failed. Please try again.');
+      setTimeout(() => setAiError(null), 5000);
     } finally {
       setAiLoadingId(null);
     }
@@ -301,6 +304,23 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
       style={{ WebkitOverflowScrolling: 'touch' }}
     >
       <div className="max-w-2xl mx-auto space-y-8">
+        {/* Error Notification Banner */}
+        {aiError && (
+          <div className="p-3.5 bg-red-50 border border-red-200 text-red-800 rounded-2xl text-xs flex items-center justify-between shadow-xs animate-in fade-in">
+            <div className="flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <span>{aiError}</span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setAiError(null)}
+              className="text-red-400 hover:text-red-700 p-1"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
+
         {/* Apple-style Section Management Control Center */}
         <div className="bg-neutral-50/80 border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
           <div className="flex items-center gap-2 mb-2">
@@ -517,20 +537,20 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                     action: 'enhance-section',
                     text: cv.personal.summary,
                     id: 'summary',
-                    title: 'Enhance Professional Summary',
+                    title: 'Enhance Professional Summary (English)',
                     sectionType: 'Professional Summary',
                     onApply: (enhanced) => updatePersonal({ summary: enhanced }),
                   })
                 }
                 disabled={aiLoadingId === 'summary' || !cv.personal.summary.trim()}
-                className="px-3 py-1.5 text-xs font-medium text-neutral-700 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 rounded-lg border border-neutral-200/80 transition-colors flex items-center gap-1.5 disabled:opacity-40"
+                className="px-3 py-1.5 text-xs font-semibold text-neutral-800 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 rounded-xl border border-neutral-200/80 transition-all flex items-center gap-1.5 disabled:opacity-40 shadow-2xs"
               >
                 {aiLoadingId === 'summary' ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin" />
                 ) : (
-                  <Sparkles className="w-3.5 h-3.5 text-neutral-800" />
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
                 )}
-                <span>Enhance Section with AI</span>
+                <span>Auto-Translate & Enhance with AI</span>
               </button>
             </div>
 
@@ -538,7 +558,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
               rows={4}
               value={cv.personal.summary}
               onChange={(e) => updatePersonal({ summary: e.target.value })}
-              placeholder="Highlight your key achievements, years of experience, and primary strengths..."
+              placeholder="Highlight your key achievements, years of experience, and primary strengths in Indonesian or English..."
               className="w-full text-xs p-3 bg-neutral-50/50 hover:bg-neutral-50 focus:bg-white border border-neutral-200 rounded-xl text-neutral-900 focus:outline-hidden focus:ring-1 focus:ring-neutral-400 leading-relaxed transition-colors"
             />
           </section>
@@ -655,7 +675,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                       />
                     </div>
 
-                    {/* Bullet Points with Per-Line AI */}
+                    {/* Bullet Points with Per-Line and All-Bullets AI */}
                     <div className="pt-2 border-t border-neutral-200/60 space-y-2.5">
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-medium text-neutral-700">
@@ -669,19 +689,27 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                               action: 'enhance-section',
                               text: combined,
                               id: `exp-sec-${exp.id}`,
-                              title: `Enhance Role at ${exp.company || 'Company'}`,
+                              title: `Enhance & Translate Role at ${exp.company || 'Company'}`,
                               sectionType: 'Work Experience',
                               onApply: (enhanced) => {
-                                const lines = enhanced.split('\n').map((l) => l.replace(/^[-*•]\s*/, '').trim()).filter(Boolean);
-                                updateExperience(index, { responsibilities: lines });
+                                const lines = enhanced
+                                  .split('\n')
+                                  .map((l) => l.replace(/^[-*•\d.]\s*/, '').trim())
+                                  .filter(Boolean);
+                                updateExperience(index, { responsibilities: lines.length > 0 ? lines : [enhanced] });
                               },
                             });
                           }}
                           disabled={aiLoadingId === `exp-sec-${exp.id}` || exp.responsibilities.every((r) => !r.trim())}
-                          className="text-[11px] font-medium text-neutral-700 hover:text-neutral-900 flex items-center gap-1 disabled:opacity-40"
+                          className="text-[11px] font-semibold text-neutral-800 hover:text-black flex items-center gap-1.5 px-2.5 py-1 bg-neutral-100 hover:bg-neutral-200 rounded-lg border border-neutral-200/60 transition-colors disabled:opacity-40"
+                          title="Translate and elevate all bullet points in this role"
                         >
-                          <Sparkles className="w-3 h-3 text-neutral-700" />
-                          <span>Enhance Section with AI</span>
+                          {aiLoadingId === `exp-sec-${exp.id}` ? (
+                            <Loader2 className="w-3 h-3 animate-spin text-neutral-800" />
+                          ) : (
+                            <Sparkles className="w-3 h-3 text-amber-500" />
+                          )}
+                          <span>Auto-Translate All Points</span>
                         </button>
                       </div>
 
@@ -696,7 +724,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                               updated[bulletIdx] = e.target.value;
                               updateExperience(index, { responsibilities: updated });
                             }}
-                            placeholder="Describe impact, metrics, or responsibilities..."
+                            placeholder="Tulis dalam Bahasa Indonesia atau English..."
                             className="flex-1 text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
                           />
                           <button
@@ -706,19 +734,23 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                                 action: 'enhance-line',
                                 text: resp,
                                 id: `exp-line-${exp.id}-${bulletIdx}`,
-                                title: 'Enhance Bullet Point',
+                                title: 'Enhance Bullet Point (English CV)',
                                 onApply: (enhanced) => {
                                   const updated = [...exp.responsibilities];
-                                  updated[bulletIdx] = enhanced;
+                                  updated[bulletIdx] = enhanced.replace(/^[-*•\d.]\s*/, '').trim();
                                   updateExperience(index, { responsibilities: updated });
                                 },
                               })
                             }
                             disabled={!resp.trim() || aiLoadingId === `exp-line-${exp.id}-${bulletIdx}`}
-                            className="p-1.5 text-neutral-400 hover:text-neutral-900 hover:bg-neutral-200/60 rounded-md"
-                            title="Enhance this line with AI"
+                            className="p-1.5 text-neutral-500 hover:text-neutral-950 hover:bg-neutral-200/80 rounded-md transition-colors disabled:opacity-40"
+                            title="Auto-translate and polish this line into professional English CV statement"
                           >
-                            <Sparkles className="w-3.5 h-3.5" />
+                            {aiLoadingId === `exp-line-${exp.id}-${bulletIdx}` ? (
+                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                            ) : (
+                              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                            )}
                           </button>
                           <button
                             type="button"
@@ -806,7 +838,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                           type="text"
                           value={edu.institution}
                           onChange={(e) => updateEducation(index, { institution: e.target.value })}
-                          placeholder="e.g. Oxford University"
+                          placeholder="e.g. Oxford University or Universitas Indonesia"
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
@@ -858,7 +890,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                           type="text"
                           value={edu.location}
                           onChange={(e) => updateEducation(index, { location: e.target.value })}
-                          placeholder="e.g. Boston, MA"
+                          placeholder="e.g. Boston, MA or Jakarta, Indonesia"
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
@@ -887,9 +919,28 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                     />
 
                     <div>
-                      <label className="block text-xs font-medium text-neutral-700 mb-1">
-                        Coursework or Honors (Optional)
-                      </label>
+                      <div className="flex items-center justify-between mb-1">
+                        <label className="text-xs font-medium text-neutral-700">
+                          Coursework or Honors (Optional)
+                        </label>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            handleEnhance({
+                              action: 'enhance-line',
+                              text: edu.description,
+                              id: `edu-desc-${edu.id}`,
+                              title: 'Enhance Education Details (English)',
+                              onApply: (enhanced) => updateEducation(index, { description: enhanced }),
+                            })
+                          }
+                          disabled={!edu.description.trim() || aiLoadingId === `edu-desc-${edu.id}`}
+                          className="text-[11px] font-semibold text-neutral-700 hover:text-black flex items-center gap-1 disabled:opacity-40"
+                        >
+                          <Sparkles className="w-3 h-3 text-amber-500" />
+                          <span>Translate & Enhance</span>
+                        </button>
+                      </div>
                       <textarea
                         rows={2}
                         value={edu.description}
@@ -1037,15 +1088,15 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                               action: 'enhance-line',
                               text: proj.description,
                               id: `proj-desc-${proj.id}`,
-                              title: 'Enhance Project Description',
+                              title: 'Enhance Project Description (English)',
                               onApply: (enhanced) => updateProject(index, { description: enhanced }),
                             })
                           }
                           disabled={!proj.description.trim() || aiLoadingId === `proj-desc-${proj.id}`}
-                          className="text-[11px] font-medium text-neutral-700 hover:text-neutral-900 flex items-center gap-1"
+                          className="text-[11px] font-semibold text-neutral-700 hover:text-black flex items-center gap-1 disabled:opacity-40"
                         >
-                          <Sparkles className="w-3 h-3 text-neutral-700" />
-                          <span>Enhance with AI</span>
+                          <Sparkles className="w-3 h-3 text-amber-500" />
+                          <span>Translate & Enhance</span>
                         </button>
                       </div>
                       <textarea
@@ -1092,13 +1143,13 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                 {cv.skills.map((cat, index) => (
                   <div
                     key={cat.id}
-                    className="p-3 bg-neutral-50/70 border border-neutral-200/60 rounded-xl flex items-center gap-3"
+                    className="p-3 bg-neutral-50/70 border border-neutral-200/60 rounded-xl flex items-center gap-2 sm:gap-3"
                   >
                     <input
                       type="text"
                       value={cat.name}
                       onChange={(e) => updateSkillCategory(index, { name: e.target.value })}
-                      placeholder="Category (e.g. Financial Tools, Core Skills)"
+                      placeholder="Category (e.g. Core Skills)"
                       className="w-1/3 text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900 font-medium"
                     />
                     <input
@@ -1108,6 +1159,23 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                       placeholder="Items (e.g. Financial Reporting, Tax Planning, GAAP, Excel)"
                       className="flex-1 text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
                     />
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleEnhance({
+                          action: 'enhance-line',
+                          text: cat.items,
+                          id: `skill-cat-${cat.id}`,
+                          title: `Elevate Skills in ${cat.name || 'Category'}`,
+                          onApply: (enhanced) => updateSkillCategory(index, { items: enhanced.replace(/\.$/, '') }),
+                        })
+                      }
+                      disabled={!cat.items.trim() || aiLoadingId === `skill-cat-${cat.id}`}
+                      className="p-2 text-neutral-500 hover:text-neutral-900 hover:bg-white rounded-lg transition-colors disabled:opacity-40"
+                      title="Translate and polish skills list into professional English terminology"
+                    >
+                      <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                    </button>
                     <button
                       type="button"
                       onClick={() => removeSkillCategory(index)}
@@ -1179,17 +1247,43 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                     className="text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
                   />
                 </div>
-                <textarea
-                  rows={2}
-                  value={item.description}
-                  onChange={(e) => {
-                    const updatedItems = [...sec.items];
-                    updatedItems[itemIdx] = { ...item, description: e.target.value };
-                    updateCustomSection(secIdx, { items: updatedItems });
-                  }}
-                  placeholder="Details, achievements, or summary..."
-                  className="w-full text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
-                />
+                <div>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[11px] text-neutral-500 font-medium">Description</span>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        handleEnhance({
+                          action: 'enhance-line',
+                          text: item.description,
+                          id: `custom-desc-${item.id}`,
+                          title: 'Enhance Custom Item (English)',
+                          onApply: (enhanced) => {
+                            const updatedItems = [...sec.items];
+                            updatedItems[itemIdx] = { ...item, description: enhanced };
+                            updateCustomSection(secIdx, { items: updatedItems });
+                          },
+                        })
+                      }
+                      disabled={!item.description.trim() || aiLoadingId === `custom-desc-${item.id}`}
+                      className="text-[11px] font-semibold text-neutral-700 hover:text-black flex items-center gap-1 disabled:opacity-40"
+                    >
+                      <Sparkles className="w-3 h-3 text-amber-500" />
+                      <span>Translate & Enhance</span>
+                    </button>
+                  </div>
+                  <textarea
+                    rows={2}
+                    value={item.description}
+                    onChange={(e) => {
+                      const updatedItems = [...sec.items];
+                      updatedItems[itemIdx] = { ...item, description: e.target.value };
+                      updateCustomSection(secIdx, { items: updatedItems });
+                    }}
+                    placeholder="Details, achievements, or summary..."
+                    className="w-full text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
+                  />
+                </div>
               </div>
             ))}
           </section>

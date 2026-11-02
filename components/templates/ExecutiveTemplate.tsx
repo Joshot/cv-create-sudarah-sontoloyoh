@@ -21,13 +21,13 @@ export function ExecutiveTemplate({ cv, pages, totalPages }: TemplateProps) {
     <>
       {pages.map((page) => (
         <div key={page.pageNumber} className="flex flex-col items-center">
-          <div className="text-[11px] font-mono tracking-widest text-neutral-400 mb-2 uppercase select-none">
+          <div className="cv-page-indicator no-print text-[11px] font-mono tracking-widest text-neutral-400 mb-2 uppercase select-none">
             Page {page.pageNumber} of {totalPages}
           </div>
 
           <div
             id={`cv-page-${page.pageNumber}`}
-            className="cv-a4-page bg-white shadow-xl border border-neutral-200 text-neutral-900 p-10 sm:p-12 font-sans relative overflow-hidden flex flex-col justify-between"
+            className="cv-a4-page bg-white shadow-xl border border-neutral-200 text-neutral-900 p-12 font-sans relative overflow-hidden flex flex-col justify-between"
             style={{
               width: '210mm',
               minHeight: '297mm',
@@ -43,7 +43,7 @@ export function ExecutiveTemplate({ cv, pages, totalPages }: TemplateProps) {
                       <header key={block.id} className="pb-4 mb-3 border-b-2 border-neutral-950">
                         <div className="flex justify-between items-end">
                           <div>
-                            <h1 className="text-2xl sm:text-3xl font-black uppercase tracking-wider text-neutral-950">
+                            <h1 className="text-2xl font-black uppercase tracking-wider text-neutral-950">
                               {personal.fullName || 'Your Full Name'}
                             </h1>
                             {personal.jobTitle && (

@@ -49,7 +49,7 @@ export function CVPreview({ cv, scale = 1 }: CVPreviewProps) {
     if (isCompletelyEmpty) {
       return (
         <div className="flex flex-col items-center">
-          <div className="text-[11px] font-mono tracking-widest text-neutral-400 mb-2 uppercase select-none">
+          <div className="cv-page-indicator no-print text-[11px] font-mono tracking-widest text-neutral-400 mb-2 uppercase select-none">
             Page 1 of 1
           </div>
           <div

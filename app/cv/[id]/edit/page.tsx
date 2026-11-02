@@ -8,13 +8,14 @@ import { CVDocument, TemplateId } from '@/lib/types';
 import { getCVById, saveCV } from '@/lib/storage';
 import { FormEditor } from '@/components/FormEditor';
 import { PreviewContainer } from '@/components/PreviewContainer';
-import { downloadCVAsPDF } from '@/lib/pdf-export';
+import { downloadCVAsPDF, printCVDocument } from '@/lib/pdf-export';
 import {
   ArrowLeft,
   Check,
   Loader2,
   AlertCircle,
   Download,
+  Printer,
   Eye,
   Edit3,
 } from 'lucide-react';
@@ -81,6 +82,15 @@ export default function CVEditorPage({
     const safeTitle = (cv.title || 'CV_Sudarah_Sontoloyoh').replace(/[^\w\s-]/g, '').trim().replace(/\s+/g, '_');
     await downloadCVAsPDF('cv-document-container', `${safeTitle}.pdf`);
     setIsExporting(false);
+  };
+
+  const handlePrint = async () => {
+    if (!cv) return;
+    if (activeTab !== 'preview' && typeof window !== 'undefined' && window.innerWidth < 1024) {
+      setActiveTab('preview');
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+    printCVDocument();
   };
 
   if (!isClient) {
@@ -199,6 +209,15 @@ export default function CVEditorPage({
 
         {/* Right: Download PDF */}
         <div className="flex items-center gap-2 shrink-0">
+          <button
+            onClick={handlePrint}
+            type="button"
+            className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200/80 rounded-xl transition-colors shadow-2xs"
+            title="Print or Save as PDF via browser"
+          >
+            <Printer className="w-3.5 h-3.5" />
+            <span>Print Page</span>
+          </button>
           <button
             onClick={handleDownload}
             disabled={isExporting}
