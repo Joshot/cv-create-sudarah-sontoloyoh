@@ -4,9 +4,7 @@ let aiClient: GoogleGenAI | null = null;
 
 export function getGeminiClient(): GoogleGenAI {
   if (!aiClient) {
-    const apiKey =
-      process.env.GEMINI_API_KEY ||
-      'AQ.Ab8RN6IPaZEAmtDHANOoWdnS1wYsY9tDu7aIYwyM87VmhaSZ0w';
+    const apiKey = process.env.GEMINI_API_KEY || '';
     aiClient = new GoogleGenAI({
       apiKey,
     });

@@ -90,8 +90,7 @@ function createProxyComputedStyle(origStyle: CSSStyleDeclaration): CSSStyleDecla
   });
 }
 
-function sanitizeClonedDocument(clonedDoc: Document, pageContainerId: string) {
-  // 1. Force root and body backgrounds to clean white
+function sanitizeClonedDocument(clonedDoc: Document) {
   if (clonedDoc.documentElement) {
     clonedDoc.documentElement.style.backgroundColor = '#ffffff';
     clonedDoc.documentElement.style.color = '#171717';
@@ -99,42 +98,9 @@ function sanitizeClonedDocument(clonedDoc: Document, pageContainerId: string) {
   if (clonedDoc.body) {
     clonedDoc.body.style.backgroundColor = '#ffffff';
     clonedDoc.body.style.color = '#171717';
-    clonedDoc.body.style.margin = '0';
-    clonedDoc.body.style.padding = '0';
   }
 
-  // 2. Hide all non-printable elements and page indicators
-  clonedDoc.querySelectorAll<HTMLElement>('.no-print, .cv-page-indicator').forEach((el) => {
-    el.style.display = 'none';
-  });
-
-  // 3. Reset cloned container so it has no transforms or margins
-  const clonedContainer = clonedDoc.getElementById(pageContainerId);
-  if (clonedContainer) {
-    clonedContainer.style.transform = 'none';
-    clonedContainer.style.transformOrigin = 'top center';
-    clonedContainer.style.margin = '0 auto';
-    clonedContainer.style.padding = '0';
-  }
-
-  // 4. Reset page styling: exactly 794px by 1123px (A4 at 96 DPI), remove shadow and border
-  clonedDoc.querySelectorAll<HTMLElement>('.cv-a4-page').forEach((p) => {
-    p.style.boxShadow = 'none';
-    p.style.border = 'none';
-    p.style.borderRadius = '0';
-    p.style.margin = '0 auto';
-    p.style.width = '794px';
-    p.style.minWidth = '794px';
-    p.style.maxWidth = '794px';
-    p.style.height = '1123px';
-    p.style.minHeight = '1123px';
-    p.style.maxHeight = '1123px';
-    p.style.boxSizing = 'border-box';
-    p.style.overflow = 'hidden';
-    p.style.backgroundColor = '#ffffff';
-  });
-
-  // 5. Wrap window.getComputedStyle in the cloned iframe
+  // Wrap window.getComputedStyle in the cloned iframe
   const win = clonedDoc.defaultView;
   if (win) {
     const origClonedGetComputedStyle = win.getComputedStyle;
@@ -158,7 +124,7 @@ function sanitizeClonedDocument(clonedDoc: Document, pageContainerId: string) {
     }
   }
 
-  // 6. Convert all inline styles
+  // Convert inline styles
   const allElements = clonedDoc.querySelectorAll<HTMLElement>('*');
   allElements.forEach((el) => {
     if (el.style) {
@@ -172,7 +138,7 @@ function sanitizeClonedDocument(clonedDoc: Document, pageContainerId: string) {
     }
   });
 
-  // 7. Sanitize all <style> text content
+  // Sanitize style tags
   const styleTags = clonedDoc.querySelectorAll('style');
   styleTags.forEach((tag) => {
     if (tag.textContent && hasModernColor(tag.textContent)) {
@@ -188,11 +154,11 @@ function sanitizeClonedDocument(clonedDoc: Document, pageContainerId: string) {
 
 /**
  * Downloads the CV document as an exact 1:1 pixel-perfect A4 PDF, matching
- * the preview 100% identically without blurriness, distortion, or scale shifts.
+ * the preview 100% identically with all sections and text preserved.
  */
 export async function downloadCVAsPDF(
   pageContainerId: string = 'cv-document-container',
-  filename: string = 'CV_Sudarah_Sontoloyoh.pdf'
+  filename: string = 'CV_Joshua_Hotama.pdf'
 ): Promise<boolean> {
   const container = document.getElementById(pageContainerId);
   if (!container) {
@@ -221,26 +187,17 @@ export async function downloadCVAsPDF(
     };
   }
 
-  // Save live container transform so we can temporarily reset to 100% scale
-  const originalTransform = container.style.transform;
-  const originalTransformOrigin = container.style.transformOrigin;
-
   try {
-    // 1. Reset scale to 'none' on the live container so html2canvas measures true 794x1123px dimensions
-    container.style.transform = 'none';
-    container.style.transformOrigin = 'top center';
-
-    // 2. Wait for layout recalculation and web fonts readiness
-    await new Promise((resolve) => requestAnimationFrame(resolve));
+    // Wait for fonts to be completely ready
     if (typeof document !== 'undefined' && document.fonts && document.fonts.ready) {
       try {
         await document.fonts.ready;
       } catch {
-        // font ready fallback
+        // ignore
       }
     }
 
-    // 3. Find all rendered page elements (.cv-a4-page)
+    // Find all rendered page elements (.cv-a4-page)
     const pageElements = Array.from(
       container.querySelectorAll<HTMLElement>('.cv-a4-page')
     );
@@ -254,42 +211,60 @@ export async function downloadCVAsPDF(
     const pdfWidth = 210;
     const pdfHeight = 297;
 
-    const html2canvasOptions = {
-      scale: 2, // 2x high-resolution print quality
-      useCORS: true,
-      allowTaint: true,
-      logging: false,
-      backgroundColor: '#ffffff',
-      width: 794,
-      height: 1123,
-      windowWidth: 794,
-      windowHeight: 1123,
-      scrollX: 0,
-      scrollY: 0,
-      onclone: (clonedDoc: Document) => {
-        sanitizeClonedDocument(clonedDoc, pageContainerId);
-      },
-    };
-
     if (pageElements.length > 0) {
       for (let i = 0; i < pageElements.length; i++) {
         const pageEl = pageElements[i];
 
-        const canvas = await html2canvas(pageEl, html2canvasOptions);
+        const canvas = await html2canvas(pageEl, {
+          scale: 2,
+          useCORS: true,
+          allowTaint: true,
+          logging: false,
+          backgroundColor: '#ffffff',
+          windowWidth: pageEl.scrollWidth || 794,
+          onclone: (clonedDoc: Document) => {
+            sanitizeClonedDocument(clonedDoc);
 
-        // Lossless PNG data URL ensures crystal-clear vector-sharp text
-        const imgData = canvas.toDataURL('image/png');
+            // Hide non-printable items
+            clonedDoc.querySelectorAll<HTMLElement>('header, nav, .no-print, .cv-page-indicator').forEach((el) => {
+              el.style.display = 'none';
+            });
+
+            // Target the cloned page
+            const allClonedPages = clonedDoc.querySelectorAll<HTMLElement>('.cv-a4-page');
+            const targetPage = allClonedPages[i];
+            if (targetPage) {
+              // Ensure clean page appearance: pure white A4 with no shadows or outer borders
+              targetPage.style.boxShadow = 'none';
+              targetPage.style.border = 'none';
+              targetPage.style.borderRadius = '0';
+              targetPage.style.backgroundColor = '#ffffff';
+              targetPage.style.boxSizing = 'border-box';
+            }
+          },
+        });
+
+        // Use high-quality JPEG for standard print output
+        const imgData = canvas.toDataURL('image/jpeg', 0.98);
 
         if (i > 0) {
           pdf.addPage('a4', 'portrait');
         }
-        pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+        pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
       }
     } else {
-      // Fallback if pages are in single element
-      const canvas = await html2canvas(container, html2canvasOptions);
-      const imgData = canvas.toDataURL('image/png');
-      pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
+      // Fallback
+      const canvas = await html2canvas(container, {
+        scale: 2,
+        useCORS: true,
+        logging: false,
+        backgroundColor: '#ffffff',
+        onclone: (clonedDoc: Document) => {
+          sanitizeClonedDocument(clonedDoc);
+        },
+      });
+      const imgData = canvas.toDataURL('image/jpeg', 0.98);
+      pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight, undefined, 'FAST');
     }
 
     const safeName = filename.endsWith('.pdf') ? filename : `${filename}.pdf`;
@@ -299,11 +274,7 @@ export async function downloadCVAsPDF(
     console.error('Error generating PDF:', error);
     return false;
   } finally {
-    // Restore the container transform
-    container.style.transform = originalTransform;
-    container.style.transformOrigin = originalTransformOrigin;
-
-    // Restore the original getComputedStyle
+    // Restore getComputedStyle
     window.getComputedStyle = origWindowGetComputedStyle;
     if (origProtoGetPropVal && window.CSSStyleDeclaration?.prototype) {
       window.CSSStyleDeclaration.prototype.getPropertyValue = origProtoGetPropVal;
@@ -311,9 +282,6 @@ export async function downloadCVAsPDF(
   }
 }
 
-/**
- * Triggers the native browser print / save-as-PDF dialog with exact A4 print styles.
- */
 export function printCVDocument(): void {
   if (typeof window !== 'undefined') {
     window.print();

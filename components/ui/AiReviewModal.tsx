@@ -14,7 +14,7 @@ interface AiReviewModalProps {
 
 export function AiReviewModal({
   isOpen,
-  title = 'AI Professional English Enhancement',
+  title = 'AI JOSHUA GANTENG',
   originalText,
   enhancedText,
   onApply,
@@ -40,7 +40,7 @@ export function AiReviewModal({
                 </span>
               </h3>
               <p className="text-[11px] text-neutral-500 flex items-center gap-1.5 mt-0.5">
-                <span>Powered by Gemini Flash 3.8 and Joshua Ganteng</span>
+                <span>Powered by Gemini Flash 3.8</span>
                 <span>•</span>
                 <span>Executive CV Standards</span>
               </p>
@@ -78,7 +78,7 @@ export function AiReviewModal({
             <div className="flex items-center justify-between mb-1.5">
               <span className="text-[11px] font-semibold text-neutral-900 uppercase tracking-wider flex items-center gap-1.5">
                 <Sparkles className="w-3 h-3 text-amber-500" />
-                Professional English CV Version
+                AI JOSHUA GANTENG (Professional English Version)
               </span>
             </div>
             <div className="p-4 bg-neutral-900 text-neutral-100 rounded-xl border border-neutral-800 text-xs leading-relaxed font-sans shadow-md whitespace-pre-wrap font-medium">

@@ -43,36 +43,37 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                 switch (block.type) {
                   case 'header':
                     return (
-                      <header key={block.id} className="pb-3 border-b-2 border-neutral-800">
-                        <h1 className="text-2xl font-bold tracking-tight text-neutral-950 uppercase">
-                          {personal.fullName || 'Your Full Name'}
+                      <header key={block.id} className="pb-1">
+                        <h1 className="text-3xl font-bold tracking-tight text-neutral-950">
+                          {personal.fullName || 'Joshua Hotama'}
                         </h1>
-                        {personal.jobTitle && (
-                          <p className="text-xs font-semibold text-neutral-700 tracking-wide mt-0.5">
-                            {personal.jobTitle}
-                          </p>
-                        )}
-                        <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 mt-2 text-[11px] text-neutral-600">
+                        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 mt-1 text-[11.5px] text-neutral-700">
+                          {personal.jobTitle && (
+                            <span className="font-medium text-neutral-800">{personal.jobTitle}</span>
+                          )}
                           {personal.email && (
-                            <a href={`mailto:${personal.email}`} className="hover:text-neutral-900 hover:underline">
-                              {personal.email}
-                            </a>
+                            <>
+                              <span className="text-neutral-400">|</span>
+                              <a href={`mailto:${personal.email}`} className="hover:text-neutral-950 hover:underline">
+                                {personal.email}
+                              </a>
+                            </>
                           )}
                           {personal.phone && (
                             <>
-                              <span className="text-neutral-300">|</span>
+                              <span className="text-neutral-400">|</span>
                               <span>{personal.phone}</span>
                             </>
                           )}
                           {personal.location && (
                             <>
-                              <span className="text-neutral-300">|</span>
+                              <span className="text-neutral-400">|</span>
                               <span>{personal.location}</span>
                             </>
                           )}
                           {activeLinks.map((link) => (
                             <React.Fragment key={link.id}>
-                              <span className="text-neutral-300">|</span>
+                              <span className="text-neutral-400">|</span>
                               <a
                                 href={link.url.startsWith('http') ? link.url : `https://${link.url}`}
                                 target="_blank"
@@ -97,7 +98,7 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                   case 'experience_header':
                     return (
                       <div key={block.id} className="pt-2">
-                        <h2 className="text-xs font-bold text-neutral-950 uppercase tracking-wider border-b border-neutral-300 pb-0.5">
+                        <h2 className="text-sm font-bold text-neutral-950 border-b border-neutral-300 pb-0.5">
                           Work Experience
                         </h2>
                       </div>
@@ -107,16 +108,16 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                     const exp = block.data as ExperienceItem;
                     const period = formatPeriod(exp.startMonth, exp.startYear, exp.endMonth, exp.endYear, exp.isCurrent);
                     return (
-                      <div key={block.id} className="text-[11.5px] leading-snug">
+                      <div key={block.id} className="text-[11.5px] leading-snug space-y-0.5">
                         <div className="flex justify-between items-baseline font-bold text-neutral-950">
                           <span>
                             {exp.company}
                             {exp.location && <span className="font-normal text-neutral-500"> — {exp.location}</span>}
                           </span>
-                          {period && <span className="text-[11px] font-normal text-neutral-500">{period}</span>}
+                          {period && <span className="text-[11px] font-normal text-neutral-600">{period}</span>}
                         </div>
                         {exp.position && (
-                          <div className="text-neutral-700 italic text-[11px] font-medium mt-0.5">
+                          <div className="text-neutral-800 text-[11px] font-medium">
                             {exp.position}
                           </div>
                         )}
@@ -134,7 +135,7 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                   case 'education_header':
                     return (
                       <div key={block.id} className="pt-2">
-                        <h2 className="text-xs font-bold text-neutral-950 uppercase tracking-wider border-b border-neutral-300 pb-0.5">
+                        <h2 className="text-sm font-bold text-neutral-950 border-b border-neutral-300 pb-0.5">
                           Education
                         </h2>
                       </div>
@@ -144,21 +145,21 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                     const edu = block.data as EducationItem;
                     const period = formatPeriod(edu.startMonth, edu.startYear, edu.endMonth, edu.endYear, edu.isCurrent);
                     return (
-                      <div key={block.id} className="text-[11.5px] leading-snug">
+                      <div key={block.id} className="text-[11.5px] leading-snug space-y-0.5">
                         <div className="flex justify-between items-baseline font-bold text-neutral-950">
                           <span>
                             {edu.institution}
                             {edu.location && <span className="font-normal text-neutral-500"> — {edu.location}</span>}
                           </span>
-                          {period && <span className="text-[11px] font-normal text-neutral-500">{period}</span>}
+                          {period && <span className="text-[11px] font-normal text-neutral-600">{period}</span>}
                         </div>
-                        <div className="text-neutral-800 text-[11px] mt-0.5">
-                          <span className="font-semibold">{edu.degree}</span>
+                        <div className="text-neutral-800 text-[11px]">
+                          <span className="font-medium">{edu.degree}</span>
                           {edu.major && <span>, {edu.major}</span>}
-                          {edu.gpa && <span className="text-neutral-600 font-medium"> (GPA: {edu.gpa})</span>}
+                          {edu.gpa && <span className="text-neutral-600 font-medium">, GPA: {edu.gpa}</span>}
                         </div>
                         {edu.description && (
-                          <p className="text-neutral-600 text-[11px] mt-1">{edu.description}</p>
+                          <p className="text-neutral-700 text-[11px] mt-1 leading-relaxed">{edu.description}</p>
                         )}
                       </div>
                     );
@@ -167,8 +168,8 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                   case 'project_header':
                     return (
                       <div key={block.id} className="pt-2">
-                        <h2 className="text-xs font-bold text-neutral-950 uppercase tracking-wider border-b border-neutral-300 pb-0.5">
-                          Projects
+                        <h2 className="text-sm font-bold text-neutral-950 border-b border-neutral-300 pb-0.5">
+                          Project Experience
                         </h2>
                       </div>
                     );
@@ -177,7 +178,7 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                     const proj = block.data as ProjectItem;
                     const period = formatPeriod(proj.startMonth, proj.startYear, proj.endMonth, proj.endYear, proj.isCurrent);
                     return (
-                      <div key={block.id} className="text-[11.5px] leading-snug">
+                      <div key={block.id} className="text-[11.5px] leading-snug space-y-0.5">
                         <div className="flex justify-between items-baseline font-bold text-neutral-950">
                           <span>
                             {proj.name}
@@ -192,13 +193,13 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                               </a>
                             )}
                           </span>
-                          {period && <span className="text-[11px] font-normal text-neutral-500">{period}</span>}
+                          {period && <span className="text-[11px] font-normal text-neutral-600">{period}</span>}
                         </div>
                         {proj.role && (
-                          <div className="text-neutral-700 italic text-[11px] mt-0.5">{proj.role}</div>
+                          <div className="text-neutral-800 text-[11px] font-medium">{proj.role}</div>
                         )}
                         {proj.description && (
-                          <p className="text-neutral-700 text-[11px] mt-1">{proj.description}</p>
+                          <p className="text-neutral-700 text-[11px] mt-1 leading-relaxed">{proj.description}</p>
                         )}
                         {proj.technologies && (
                           <div className="text-[10.5px] text-neutral-500 mt-0.5">
@@ -220,14 +221,14 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                     const skillsList = block.data as SkillCategory[];
                     return (
                       <div key={block.id} className="pt-2">
-                        <h2 className="text-xs font-bold text-neutral-950 uppercase tracking-wider border-b border-neutral-300 pb-0.5 mb-2">
-                          Skills
+                        <h2 className="text-sm font-bold text-neutral-950 border-b border-neutral-300 pb-0.5 mb-2">
+                          Skill
                         </h2>
                         <div className="space-y-1">
                           {skillsList.map((sk) => (
                             <div key={sk.id} className="flex text-[11.5px] leading-snug">
-                              <span className="font-semibold text-neutral-950 w-32 shrink-0">• {sk.name}:</span>
-                              <span className="text-neutral-700 flex-1">{sk.items}</span>
+                              <span className="font-semibold text-neutral-950 shrink-0">• {sk.name} :&nbsp;</span>
+                              <span className="text-neutral-800 flex-1">{sk.items}</span>
                             </div>
                           ))}
                         </div>
@@ -239,7 +240,7 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                     const certs = block.data as CertificationItem[];
                     return (
                       <div key={block.id} className="pt-2">
-                        <h2 className="text-xs font-bold text-neutral-950 uppercase tracking-wider border-b border-neutral-300 pb-0.5 mb-2">
+                        <h2 className="text-sm font-bold text-neutral-950 border-b border-neutral-300 pb-0.5 mb-2">
                           Certifications
                         </h2>
                         <div className="space-y-1">
@@ -264,7 +265,7 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                     const langs = block.data as LanguageItem[];
                     return (
                       <div key={block.id} className="pt-2">
-                        <h2 className="text-xs font-bold text-neutral-950 uppercase tracking-wider border-b border-neutral-300 pb-0.5 mb-2">
+                        <h2 className="text-sm font-bold text-neutral-950 border-b border-neutral-300 pb-0.5 mb-2">
                           Languages
                         </h2>
                         <div className="grid grid-cols-2 gap-2 text-[11.5px]">
@@ -282,7 +283,7 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                   case 'custom_section_header':
                     return (
                       <div key={block.id} className="pt-2">
-                        <h2 className="text-xs font-bold text-neutral-950 uppercase tracking-wider border-b border-neutral-300 pb-0.5">
+                        <h2 className="text-sm font-bold text-neutral-950 border-b border-neutral-300 pb-0.5">
                           {block.data}
                         </h2>
                       </div>
@@ -292,16 +293,16 @@ export function ClassicTemplate({ cv, pages, totalPages }: TemplateProps) {
                     const item = block.data as CustomSectionItem;
                     const period = formatPeriod(item.startMonth, item.startYear, item.endMonth, item.endYear, item.isCurrent);
                     return (
-                      <div key={block.id} className="text-[11.5px] leading-snug">
+                      <div key={block.id} className="text-[11.5px] leading-snug space-y-0.5">
                         <div className="flex justify-between items-baseline font-bold text-neutral-950">
                           <span>{item.title}</span>
-                          {period && <span className="text-[11px] font-normal text-neutral-500">{period}</span>}
+                          {period && <span className="text-[11px] font-normal text-neutral-600">{period}</span>}
                         </div>
                         {item.subtitle && (
-                          <div className="text-neutral-600 italic text-[11px] mt-0.5">{item.subtitle}</div>
+                          <div className="text-neutral-600 italic text-[11px]">{item.subtitle}</div>
                         )}
                         {item.description && (
-                          <p className="text-neutral-700 text-[11px] mt-1">{item.description}</p>
+                          <p className="text-neutral-700 text-[11px] mt-1 leading-relaxed">{item.description}</p>
                         )}
                         {item.bullets && item.bullets.length > 0 && (
                           <ul className="list-disc list-outside ml-4 mt-1 space-y-0.5 text-neutral-700 text-[11px]">
