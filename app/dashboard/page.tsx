@@ -17,6 +17,7 @@ import {
   Calendar,
   MoreVertical,
   ArrowRight,
+  Activity,
 } from 'lucide-react';
 
 export default function DashboardPage() {
@@ -100,6 +101,14 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex items-center gap-2.5">
+          <Link
+            href="/admin/dev"
+            title="Admin & Developer Console"
+            className="p-2 text-neutral-500 hover:text-neutral-900 hover:bg-neutral-100 rounded-lg transition-colors flex items-center gap-1.5 text-xs font-mono"
+          >
+            <Activity className="w-3.5 h-3.5 text-cyan-600" />
+            <span className="hidden sm:inline">Admin/Dev</span>
+          </Link>
           <LanguageToggle />
           <Link
             href="/create"
@@ -318,6 +327,21 @@ export default function DashboardPage() {
           </div>
         </div>
       )}
+      {/* Footer */}
+      <footer className="mt-auto border-t border-neutral-200/80 py-6 px-4 bg-white/50 backdrop-blur-xs">
+        <div className="max-w-5xl mx-auto flex flex-col sm:flex-row items-center justify-between text-xs text-neutral-500 gap-3">
+          <div>CV Sudarah Sontoloyoh • ATS-Ready Professional Platform</div>
+          <div className="flex items-center gap-4">
+            <Link
+              href="/admin/dev"
+              className="text-neutral-600 hover:text-neutral-900 font-mono text-[11px] flex items-center gap-1.5 transition-colors"
+            >
+              <Activity className="w-3.5 h-3.5 text-cyan-600" />
+              <span>Admin / Dev Console & PDF Hub</span>
+            </Link>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
