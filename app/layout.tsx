@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { I18nProvider } from '@/lib/i18n';
+import { Analytics } from '@vercel/analytics/next';
 
 export const metadata: Metadata = {
   title: 'CV Sudarah Sontoloyoh',
@@ -39,6 +40,7 @@ export default function RootLayout({
         suppressHydrationWarning
       >
         <I18nProvider>{children}</I18nProvider>
+        <Analytics />
       </body>
     </html>
   );
