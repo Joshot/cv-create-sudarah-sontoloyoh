@@ -6,6 +6,8 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { CVDocument, TemplateId } from '@/lib/types';
 import { getCVById, saveCV } from '@/lib/storage';
+import { useI18n } from '@/lib/i18n';
+import { LanguageToggle } from '@/components/LanguageToggle';
 import { FormEditor } from '@/components/FormEditor';
 import { PreviewContainer } from '@/components/PreviewContainer';
 import { downloadCVAsPDF, printCVDocument } from '@/lib/pdf-export';
@@ -28,6 +30,7 @@ export default function CVEditorPage({
   const unwrappedParams = use(params);
   const cvId = unwrappedParams.id;
   const router = useRouter();
+  const { t } = useI18n();
 
   const isClient = React.useSyncExternalStore(
     () => () => {},
@@ -97,7 +100,7 @@ export default function CVEditorPage({
     return (
       <div className="min-h-screen bg-neutral-50 flex flex-col items-center justify-center p-6 text-center font-sans">
         <Loader2 className="w-5 h-5 animate-spin text-neutral-400 mb-2" />
-        <span className="text-xs text-neutral-400">Loading document...</span>
+        <span className="text-xs text-neutral-400">{t.loadingDocs}</span>
       </div>
     );
   }
@@ -115,7 +118,7 @@ export default function CVEditorPage({
           href="/dashboard"
           className="px-4 py-2 text-xs font-semibold text-white bg-neutral-900 rounded-xl"
         >
-          Return to Dashboard
+          {t.backToDashboard}
         </Link>
       </div>
     );
@@ -142,7 +145,7 @@ export default function CVEditorPage({
               referrerPolicy="no-referrer"
             />
             <span className="hidden sm:inline font-semibold text-neutral-800">
-              CV Sudarah Sontoloyoh
+              {t.brandName}
             </span>
           </Link>
 
@@ -154,8 +157,8 @@ export default function CVEditorPage({
             value={cv.title}
             onChange={(e) => handleCVChange({ ...cv, title: e.target.value })}
             className="hidden sm:block text-xs sm:text-sm font-semibold text-neutral-900 bg-transparent hover:bg-neutral-50 focus:bg-white border border-transparent hover:border-neutral-200 focus:border-neutral-300 rounded-lg px-2 py-1 truncate max-w-[140px] md:max-w-xs transition-colors"
-            placeholder="Document Name"
-            title="Click to rename document"
+            placeholder={t.documentName}
+            title={t.renameTooltip}
           />
 
           {/* Auto-save Status Indicator */}
@@ -163,19 +166,19 @@ export default function CVEditorPage({
             {saveStatus === 'saving' && (
               <>
                 <Loader2 className="w-3 h-3 animate-spin text-neutral-500" />
-                <span>Saving...</span>
+                <span>{t.saving}</span>
               </>
             )}
             {saveStatus === 'saved' && (
               <>
                 <Check className="w-3 h-3 text-neutral-600" />
-                <span className="text-neutral-500">Saved</span>
+                <span className="text-neutral-500">{t.saved}</span>
               </>
             )}
             {saveStatus === 'error' && (
               <>
                 <AlertCircle className="w-3 h-3 text-red-500" />
-                <span className="text-red-500">Storage Error</span>
+                <span className="text-red-500">{t.storageError}</span>
               </>
             )}
           </div>
@@ -192,7 +195,7 @@ export default function CVEditorPage({
             }`}
           >
             <Edit3 className="w-3.5 h-3.5" />
-            <span>Editor</span>
+            <span>{t.editor}</span>
           </button>
           <button
             onClick={() => setActiveTab('preview')}
@@ -203,20 +206,21 @@ export default function CVEditorPage({
             }`}
           >
             <Eye className="w-3.5 h-3.5" />
-            <span>Preview</span>
+            <span>{t.preview}</span>
           </button>
         </div>
 
-        {/* Right: Download PDF */}
+        {/* Right: Language Toggle, Print & Download PDF */}
         <div className="flex items-center gap-2 shrink-0">
+          <LanguageToggle />
           <button
             onClick={handlePrint}
             type="button"
             className="hidden sm:flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-neutral-700 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 border border-neutral-200/80 rounded-xl transition-colors shadow-2xs"
-            title="Print or Save as PDF via browser"
+            title={t.printTooltip}
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>Print Page</span>
+            <span>{t.printPage}</span>
           </button>
           <button
             onClick={handleDownload}
@@ -226,12 +230,12 @@ export default function CVEditorPage({
             {isExporting ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Exporting...</span>
+                <span>{t.exporting}</span>
               </>
             ) : (
               <>
                 <Download className="w-3.5 h-3.5" />
-                <span>Download PDF</span>
+                <span>{t.downloadPdf}</span>
               </>
             )}
           </button>

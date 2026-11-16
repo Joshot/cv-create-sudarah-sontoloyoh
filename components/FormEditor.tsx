@@ -13,6 +13,7 @@ import {
 import { MonthYearPicker } from './ui/MonthYearPicker';
 import { Switch } from './ui/Switch';
 import { AiReviewModal } from './ui/AiReviewModal';
+import { useI18n } from '@/lib/i18n';
 import {
   Plus,
   Trash2,
@@ -29,6 +30,8 @@ interface FormEditorProps {
 }
 
 export function FormEditor({ cv, onChange }: FormEditorProps) {
+  const { t } = useI18n();
+
   // AI Loading & Modal State
   const [aiLoadingId, setAiLoadingId] = useState<string | null>(null);
   const [aiError, setAiError] = useState<string | null>(null);
@@ -46,7 +49,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
     onApply: () => {},
   });
 
-  // Call AI enhancement API (AI JOSHUA GANTENG)
+  // Call AI enhancement API
   const handleEnhance = async ({
     action,
     text,
@@ -80,7 +83,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
 
       const data = await res.json();
       if (!res.ok || !data.result) {
-        throw new Error(data.error || 'Failed to enhance with AI JOSHUA GANTENG.');
+        throw new Error(data.error || t.aiFailedError);
       }
 
       setReviewState({
@@ -94,8 +97,8 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
         },
       });
     } catch (err: any) {
-      console.error('AI JOSHUA GANTENG failed:', err);
-      setAiError(typeof err === 'string' ? err : err?.message || 'AI JOSHUA GANTENG failed.');
+      console.error('AI Enhance failed:', err);
+      setAiError(typeof err === 'string' ? err : err?.message || t.aiFailedError);
       setTimeout(() => setAiError(null), 5000);
     } finally {
       setAiLoadingId(null);
@@ -158,7 +161,10 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
       isCurrent: false,
       responsibilities: [''],
     };
-    onChange({ ...cv, experience: [newItem, ...cv.experience] });
+    onChange({
+      ...cv,
+      experience: [...cv.experience, newItem],
+    });
   };
 
   const updateExperience = (index: number, fields: Partial<ExperienceItem>) => {
@@ -190,7 +196,10 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
       gpa: '',
       description: '',
     };
-    onChange({ ...cv, education: [newItem, ...cv.education] });
+    onChange({
+      ...cv,
+      education: [...cv.education, newItem],
+    });
   };
 
   const updateEducation = (index: number, fields: Partial<EducationItem>) => {
@@ -206,23 +215,26 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
     });
   };
 
-  // Projects Handlers
+  // Project Handlers
   const addProject = () => {
     const newItem: ProjectItem = {
       id: 'proj-' + Date.now().toString(36),
       name: '',
-      link: '',
       role: '',
+      link: '',
       startMonth: '',
       startYear: '',
       endMonth: '',
       endYear: '',
       isCurrent: false,
-      description: '',
       technologies: '',
-      highlights: [''],
+      description: '',
+      highlights: [],
     };
-    onChange({ ...cv, projects: [newItem, ...cv.projects] });
+    onChange({
+      ...cv,
+      projects: [...cv.projects, newItem],
+    });
   };
 
   const updateProject = (index: number, fields: Partial<ProjectItem>) => {
@@ -238,14 +250,17 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
     });
   };
 
-  // Skills Handlers
+  // Skill Handlers
   const addSkillCategory = () => {
-    const newCategory: SkillCategory = {
-      id: 'sk-' + Date.now().toString(36),
-      name: 'Category Name',
+    const newCat: SkillCategory = {
+      id: 'skill-' + Date.now().toString(36),
+      name: '',
       items: '',
     };
-    onChange({ ...cv, skills: [...cv.skills, newCategory] });
+    onChange({
+      ...cv,
+      skills: [...cv.skills, newCat],
+    });
   };
 
   const updateSkillCategory = (index: number, fields: Partial<SkillCategory>) => {
@@ -261,11 +276,11 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
     });
   };
 
-  // Custom Sections
+  // Custom Sections Handlers
   const addCustomSection = () => {
-    const newSection: CustomSection = {
+    const newSec: CustomSection = {
       id: 'custom-' + Date.now().toString(36),
-      title: 'Additional Section',
+      title: 'Custom Section',
       enabled: true,
       items: [
         {
@@ -282,7 +297,10 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
         },
       ],
     };
-    onChange({ ...cv, customSections: [...cv.customSections, newSection] });
+    onChange({
+      ...cv,
+      customSections: [...cv.customSections, newSec],
+    });
   };
 
   const updateCustomSection = (index: number, fields: Partial<CustomSection>) => {
@@ -299,86 +317,83 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
   };
 
   return (
-    <div
-      className="flex-1 min-h-0 h-full bg-white p-4 sm:p-6 lg:p-8 overflow-y-auto no-print font-sans touch-pan-y overscroll-contain pb-28"
-      style={{ WebkitOverflowScrolling: 'touch' }}
-    >
-      <div className="max-w-2xl mx-auto space-y-8">
-        {/* Error Notification Banner */}
+    <div className="flex-1 bg-white h-full min-h-0 flex flex-col overflow-hidden">
+      {/* Scrollable Form Body */}
+      <div className="flex-1 min-h-0 overflow-y-auto px-4 sm:px-8 py-6 space-y-8">
+        {/* Error notification banner if AI fails */}
         {aiError && (
-          <div className="p-3.5 bg-red-50 border border-red-200 text-red-800 rounded-2xl text-xs flex items-center justify-between shadow-xs animate-in fade-in">
+          <div className="p-3 bg-red-50 border border-red-200 rounded-xl flex items-center justify-between text-xs text-red-700 animate-in fade-in">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
+              <AlertCircle className="w-4 h-4 shrink-0" />
               <span>{aiError}</span>
             </div>
             <button
-              type="button"
               onClick={() => setAiError(null)}
-              className="text-red-400 hover:text-red-700 p-1"
+              className="p-1 hover:bg-red-100 rounded-lg"
             >
-              <X className="w-4 h-4" />
+              <X className="w-3.5 h-3.5" />
             </button>
           </div>
         )}
 
-        {/* Apple-style Section Management Control Center */}
-        <div className="bg-neutral-50/80 border border-neutral-200/80 rounded-2xl p-4 sm:p-5 shadow-xs">
-          <div className="flex items-center gap-2 mb-2">
-            <Layers className="w-4 h-4 text-neutral-600" />
-            <h3 className="text-xs font-semibold text-neutral-900 uppercase tracking-wider">
-              Section Visibility
-            </h3>
+        {/* SECTION TOGGLE BAR */}
+        <div className="p-4 bg-neutral-50/80 rounded-2xl border border-neutral-200/80 space-y-3">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-semibold uppercase tracking-wider text-neutral-500 flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5" />
+              {t.manageSectionsTitle}
+            </span>
+            <span className="text-[11px] text-neutral-400">
+              {t.manageSectionsDesc}
+            </span>
           </div>
-          <p className="text-xs text-neutral-500 mb-4">
-            Toggle sections to show or hide them from your final document.
-          </p>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div className="p-2.5 bg-white rounded-xl border border-neutral-200/60 shadow-2xs">
               <Switch
-                label="Professional Summary"
+                label={t.summaryTitle}
                 checked={cv.toggles.summary}
                 onChange={() => toggleSection('summary')}
               />
             </div>
             <div className="p-2.5 bg-white rounded-xl border border-neutral-200/60 shadow-2xs">
               <Switch
-                label="Work Experience"
+                label={t.experienceTitle}
                 checked={cv.toggles.experience}
                 onChange={() => toggleSection('experience')}
               />
             </div>
             <div className="p-2.5 bg-white rounded-xl border border-neutral-200/60 shadow-2xs">
               <Switch
-                label="Education"
+                label={t.educationTitle}
                 checked={cv.toggles.education}
                 onChange={() => toggleSection('education')}
               />
             </div>
             <div className="p-2.5 bg-white rounded-xl border border-neutral-200/60 shadow-2xs">
               <Switch
-                label="Projects"
+                label={t.projectsTitle}
                 checked={cv.toggles.projects}
                 onChange={() => toggleSection('projects')}
               />
             </div>
             <div className="p-2.5 bg-white rounded-xl border border-neutral-200/60 shadow-2xs">
               <Switch
-                label="Skills"
+                label={t.skillsTitle}
                 checked={cv.toggles.skills}
                 onChange={() => toggleSection('skills')}
               />
             </div>
             <div className="p-2.5 bg-white rounded-xl border border-neutral-200/60 shadow-2xs">
               <Switch
-                label="Certifications"
+                label={t.certificationsTitle}
                 checked={cv.toggles.certifications}
                 onChange={() => toggleSection('certifications')}
               />
             </div>
             <div className="p-2.5 bg-white rounded-xl border border-neutral-200/60 shadow-2xs">
               <Switch
-                label="Languages"
+                label={t.languagesTitle}
                 checked={cv.toggles.languages}
                 onChange={() => toggleSection('languages')}
               />
@@ -391,74 +406,74 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
           <div className="border-b border-neutral-100 pb-2.5 flex items-center justify-between">
             <div>
               <h2 className="text-sm font-semibold tracking-tight text-neutral-900">
-                Personal Information
+                {t.personalInfoTitle}
               </h2>
-              <p className="text-[11px] text-neutral-400">Your core contact information</p>
+              <p className="text-[11px] text-neutral-400">{t.personalInfoDesc}</p>
             </div>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             <div>
               <label className="block text-xs font-medium text-neutral-700 mb-1">
-                Full Name
+                {t.fullNameLabel}
               </label>
               <input
                 type="text"
                 value={cv.personal.fullName}
                 onChange={(e) => updatePersonal({ fullName: e.target.value })}
-                placeholder="e.g. Joshua Hotama"
+                placeholder={t.fullNamePlaceholder}
                 className="w-full text-xs p-2.5 bg-neutral-50/50 hover:bg-neutral-50 focus:bg-white border border-neutral-200 rounded-xl text-neutral-900 focus:outline-hidden focus:ring-1 focus:ring-neutral-400 transition-colors"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-neutral-700 mb-1">
-                Job Title / Profession
+                {t.jobTitleLabel}
               </label>
               <input
                 type="text"
                 value={cv.personal.jobTitle}
                 onChange={(e) => updatePersonal({ jobTitle: e.target.value })}
-                placeholder="e.g. Software Developer"
+                placeholder={t.jobTitlePlaceholder}
                 className="w-full text-xs p-2.5 bg-neutral-50/50 hover:bg-neutral-50 focus:bg-white border border-neutral-200 rounded-xl text-neutral-900 focus:outline-hidden focus:ring-1 focus:ring-neutral-400 transition-colors"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-neutral-700 mb-1">
-                Email Address
+                {t.emailLabel}
               </label>
               <input
                 type="email"
                 value={cv.personal.email}
                 onChange={(e) => updatePersonal({ email: e.target.value })}
-                placeholder="e.g. joshuahh554@gmail.com"
+                placeholder={t.emailPlaceholder}
                 className="w-full text-xs p-2.5 bg-neutral-50/50 hover:bg-neutral-50 focus:bg-white border border-neutral-200 rounded-xl text-neutral-900 focus:outline-hidden focus:ring-1 focus:ring-neutral-400 transition-colors"
               />
             </div>
 
             <div>
               <label className="block text-xs font-medium text-neutral-700 mb-1">
-                Phone Number
+                {t.phoneLabel}
               </label>
               <input
                 type="text"
                 value={cv.personal.phone}
                 onChange={(e) => updatePersonal({ phone: e.target.value })}
-                placeholder="e.g. +62 897 6672 244"
+                placeholder={t.phonePlaceholder}
                 className="w-full text-xs p-2.5 bg-neutral-50/50 hover:bg-neutral-50 focus:bg-white border border-neutral-200 rounded-xl text-neutral-900 focus:outline-hidden focus:ring-1 focus:ring-neutral-400 transition-colors"
               />
             </div>
 
             <div className="sm:col-span-2">
               <label className="block text-xs font-medium text-neutral-700 mb-1">
-                Location (City, Country)
+                {t.locationLabel}
               </label>
               <input
                 type="text"
                 value={cv.personal.location}
                 onChange={(e) => updatePersonal({ location: e.target.value })}
-                placeholder="e.g. Tangerang, Indonesia"
+                placeholder={t.locationPlaceholder}
                 className="w-full text-xs p-2.5 bg-neutral-50/50 hover:bg-neutral-50 focus:bg-white border border-neutral-200 rounded-xl text-neutral-900 focus:outline-hidden focus:ring-1 focus:ring-neutral-400 transition-colors"
               />
             </div>
@@ -468,7 +483,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
           <div className="pt-2">
             <div className="flex items-center justify-between mb-2">
               <label className="text-xs font-medium text-neutral-700">
-                Online Profiles & Links
+                {t.linksTitle}
               </label>
               <button
                 type="button"
@@ -476,13 +491,13 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                 className="text-xs font-medium text-neutral-900 hover:text-neutral-700 flex items-center gap-1"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Link</span>
+                <span>{t.addLinkBtn}</span>
               </button>
             </div>
 
             {cv.personal.links.length === 0 ? (
               <p className="text-[11px] text-neutral-400 italic">
-                No links added. Click &quot;Add Link&quot; to include LinkedIn, Portfolio, GitHub, or any website.
+                {t.linkUrlPlaceholder}
               </p>
             ) : (
               <div className="space-y-2">
@@ -495,21 +510,21 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                       type="text"
                       value={link.name}
                       onChange={(e) => updateLink(idx, { name: e.target.value })}
-                      placeholder="Platform (e.g. LinkedIn, Portfolio)"
+                      placeholder={t.linkNamePlaceholder}
                       className="w-1/3 text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
                     />
                     <input
                       type="text"
                       value={link.url}
                       onChange={(e) => updateLink(idx, { url: e.target.value })}
-                      placeholder="URL (e.g. linkedin.com/in/username)"
+                      placeholder={t.linkUrlPlaceholder}
                       className="flex-1 text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
                     />
                     <button
                       type="button"
                       onClick={() => removeLink(idx)}
                       className="p-1.5 text-neutral-400 hover:text-red-500 rounded-lg hover:bg-white"
-                      title="Remove link"
+                      title={t.removeItem}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -526,9 +541,9 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
             <div className="border-b border-neutral-100 pb-2.5 flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-semibold tracking-tight text-neutral-900">
-                  Professional Summary
+                  {t.summaryTitle}
                 </h2>
-                <p className="text-[11px] text-neutral-400">A concise executive overview of your background</p>
+                <p className="text-[11px] text-neutral-400">{t.summaryDesc}</p>
               </div>
               <button
                 type="button"
@@ -537,21 +552,21 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                     action: 'enhance-section',
                     text: cv.personal.summary,
                     id: 'summary',
-                    title: 'AI JOSHUA GANTENG - Summary',
+                    title: `${t.aiModalTitle} - ${t.summaryTitle}`,
                     sectionType: 'Professional Summary',
                     onApply: (enhanced) => updatePersonal({ summary: enhanced }),
                   })
                 }
                 disabled={aiLoadingId === 'summary' || !cv.personal.summary.trim()}
                 className="px-3 py-1.5 text-xs font-semibold text-neutral-800 hover:text-neutral-950 bg-neutral-100 hover:bg-neutral-200 rounded-xl border border-neutral-200/80 transition-all flex items-center gap-1.5 disabled:opacity-40 shadow-2xs"
-                title="AI JOSHUA GANTENG"
+                title={t.aiEnhanceBtn}
               >
                 {aiLoadingId === 'summary' ? (
                   <Loader2 className="w-3.5 h-3.5 animate-spin text-neutral-800" />
                 ) : (
                   <Sparkles className="w-3.5 h-3.5 text-neutral-800" />
                 )}
-                <span>AI JOSHUA GANTENG</span>
+                <span>{t.aiEnhanceBtn}</span>
               </button>
             </div>
 
@@ -559,7 +574,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
               rows={4}
               value={cv.personal.summary}
               onChange={(e) => updatePersonal({ summary: e.target.value })}
-              placeholder="Highlight your key achievements, years of experience, and primary strengths in Indonesian or English..."
+              placeholder={t.summaryPlaceholder}
               className="w-full text-xs p-3 bg-neutral-50/50 hover:bg-neutral-50 focus:bg-white border border-neutral-200 rounded-xl text-neutral-900 focus:outline-hidden focus:ring-1 focus:ring-neutral-400 leading-relaxed transition-colors"
             />
           </section>
@@ -571,9 +586,9 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
             <div className="border-b border-neutral-100 pb-2.5 flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-semibold tracking-tight text-neutral-900">
-                  Work Experience
+                  {t.experienceTitle}
                 </h2>
-                <p className="text-[11px] text-neutral-400">Employment history and positions held</p>
+                <p className="text-[11px] text-neutral-400">{t.experienceDesc}</p>
               </div>
               <button
                 type="button"
@@ -581,13 +596,13 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                 className="px-3 py-1.5 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-lg shadow-xs flex items-center gap-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Position</span>
+                <span>{t.addPositionBtn}</span>
               </button>
             </div>
 
             {cv.experience.length === 0 ? (
               <p className="text-xs text-neutral-400 italic">
-                No work experience added. Click &quot;Add Position&quot; to add your career history.
+                {t.experienceDesc}
               </p>
             ) : (
               <div className="space-y-5">
@@ -598,13 +613,13 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                   >
                     <div className="flex justify-between items-center pb-2 border-b border-neutral-200/60">
                       <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                        Position #{index + 1}
+                        {t.experienceTitle} #{index + 1}
                       </span>
                       <button
                         type="button"
                         onClick={() => removeExperience(index)}
                         className="text-neutral-400 hover:text-red-500 p-1 rounded-md"
-                        title="Delete position"
+                        title={t.removeItem}
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -613,39 +628,39 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Company / Organization
+                          {t.companyLabel}
                         </label>
                         <input
                           type="text"
                           value={exp.company}
                           onChange={(e) => updateExperience(index, { company: e.target.value })}
-                          placeholder="e.g. Acme Corporation"
+                          placeholder={t.companyPlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
 
                       <div>
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Job Title / Role
+                          {t.positionLabel}
                         </label>
                         <input
                           type="text"
                           value={exp.position}
                           onChange={(e) => updateExperience(index, { position: e.target.value })}
-                          placeholder="e.g. Lead Project Manager"
+                          placeholder={t.positionPlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
 
                       <div className="sm:col-span-2">
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Location (City, Country)
+                          {t.locationCityLabel}
                         </label>
                         <input
                           type="text"
                           value={exp.location}
                           onChange={(e) => updateExperience(index, { location: e.target.value })}
-                          placeholder="e.g. London, UK or Remote"
+                          placeholder={t.locationCityPlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
@@ -672,15 +687,15 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                             endYear: curr ? '' : exp.endYear,
                           })
                         }
-                        currentLabel="I currently work in this role"
+                        currentLabel={t.currentWorkLabel}
                       />
                     </div>
 
-                    {/* Bullet Points with Per-Line and All-Bullets AI JOSHUA GANTENG */}
+                    {/* Bullet Points with Per-Line and All-Bullets AI Enhance */}
                     <div className="pt-2 border-t border-neutral-200/60 space-y-2.5">
                       <div className="flex items-center justify-between">
                         <label className="text-xs font-medium text-neutral-700">
-                          Responsibilities & Key Achievements
+                          {t.bulletPointsLabel}
                         </label>
                         <button
                           type="button"
@@ -690,7 +705,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                               action: 'enhance-section',
                               text: combined,
                               id: `exp-sec-${exp.id}`,
-                              title: `AI JOSHUA GANTENG - ${exp.company || 'Role'}`,
+                              title: `${t.aiModalTitle} - ${exp.company || 'Role'}`,
                               sectionType: 'Work Experience',
                               onApply: (enhanced) => {
                                 const lines = enhanced
@@ -703,14 +718,14 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                           }}
                           disabled={aiLoadingId === `exp-sec-${exp.id}` || exp.responsibilities.every((r) => !r.trim())}
                           className="text-[11px] font-semibold text-neutral-800 hover:text-black flex items-center gap-1.5 px-2.5 py-1 bg-neutral-100 hover:bg-neutral-200 rounded-lg border border-neutral-200/60 transition-colors disabled:opacity-40"
-                          title="AI JOSHUA GANTENG"
+                          title={t.aiEnhanceBtn}
                         >
                           {aiLoadingId === `exp-sec-${exp.id}` ? (
                             <Loader2 className="w-3 h-3 animate-spin text-neutral-800" />
                           ) : (
                             <Sparkles className="w-3 h-3 text-neutral-800" />
                           )}
-                          <span>AI JOSHUA GANTENG</span>
+                          <span>{t.aiEnhanceBtn}</span>
                         </button>
                       </div>
 
@@ -725,7 +740,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                               updated[bulletIdx] = e.target.value;
                               updateExperience(index, { responsibilities: updated });
                             }}
-                            placeholder="Tulis dalam Bahasa Indonesia atau English..."
+                            placeholder={t.bulletPlaceholder}
                             className="flex-1 text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
                           />
                           <button
@@ -735,7 +750,8 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                                 action: 'enhance-line',
                                 text: resp,
                                 id: `exp-line-${exp.id}-${bulletIdx}`,
-                                title: 'AI JOSHUA GANTENG',
+                                title: `${t.aiModalTitle} - ${exp.company || 'Experience'}`,
+                                sectionType: 'Work Experience',
                                 onApply: (enhanced) => {
                                   const updated = [...exp.responsibilities];
                                   updated[bulletIdx] = enhanced.replace(/^[-*•\d.]\s*/, '').trim();
@@ -745,7 +761,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                             }
                             disabled={!resp.trim() || aiLoadingId === `exp-line-${exp.id}-${bulletIdx}`}
                             className="p-1.5 text-neutral-500 hover:text-neutral-950 hover:bg-neutral-200/80 rounded-md transition-colors disabled:opacity-40"
-                            title="AI JOSHUA GANTENG"
+                            title={t.aiEnhanceBtn}
                           >
                             {aiLoadingId === `exp-line-${exp.id}-${bulletIdx}` ? (
                               <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -776,7 +792,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                         className="text-xs text-neutral-600 hover:text-neutral-900 font-medium flex items-center gap-1 pt-1"
                       >
                         <Plus className="w-3 h-3" />
-                        <span>Add Bullet Point</span>
+                        <span>{t.addBulletBtn}</span>
                       </button>
                     </div>
                   </div>
@@ -792,9 +808,9 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
             <div className="border-b border-neutral-100 pb-2.5 flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-semibold tracking-tight text-neutral-900">
-                  Education
+                  {t.educationTitle}
                 </h2>
-                <p className="text-[11px] text-neutral-400">Degrees, certifications, and academic background</p>
+                <p className="text-[11px] text-neutral-400">{t.educationDesc}</p>
               </div>
               <button
                 type="button"
@@ -802,13 +818,13 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                 className="px-3 py-1.5 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-lg shadow-xs flex items-center gap-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Education</span>
+                <span>{t.addEducationBtn}</span>
               </button>
             </div>
 
             {cv.education.length === 0 ? (
               <p className="text-xs text-neutral-400 italic">
-                No education records added. Click &quot;Add Education&quot; to get started.
+                {t.educationDesc}
               </p>
             ) : (
               <div className="space-y-5">
@@ -819,7 +835,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                   >
                     <div className="flex justify-between items-center pb-2 border-b border-neutral-200/60">
                       <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                        Education #{index + 1}
+                        {t.educationTitle} #{index + 1}
                       </span>
                       <button
                         type="button"
@@ -833,65 +849,65 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Institution / University / School
+                          {t.institutionLabel}
                         </label>
                         <input
                           type="text"
                           value={edu.institution}
                           onChange={(e) => updateEducation(index, { institution: e.target.value })}
-                          placeholder="e.g. Multimedia Nusantara University"
+                          placeholder={t.institutionPlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
 
                       <div>
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Degree / Qualification
+                          {t.degreeLabel}
                         </label>
                         <input
                           type="text"
                           value={edu.degree}
                           onChange={(e) => updateEducation(index, { degree: e.target.value })}
-                          placeholder="e.g. Bachelor of Information Technology"
+                          placeholder={t.degreePlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
 
                       <div>
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Major / Field of Study
+                          {t.fieldOfStudyLabel}
                         </label>
                         <input
                           type="text"
                           value={edu.major}
                           onChange={(e) => updateEducation(index, { major: e.target.value })}
-                          placeholder="e.g. Information Technology"
+                          placeholder={t.fieldOfStudyPlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
 
                       <div>
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          GPA / Grade (Optional)
+                          {t.gpaLabel}
                         </label>
                         <input
                           type="text"
                           value={edu.gpa}
                           onChange={(e) => updateEducation(index, { gpa: e.target.value })}
-                          placeholder="e.g. 3.59 / 4.00"
+                          placeholder={t.gpaPlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
 
                       <div className="sm:col-span-2">
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Location (City, Country)
+                          {t.locationCityLabel}
                         </label>
                         <input
                           type="text"
                           value={edu.location}
                           onChange={(e) => updateEducation(index, { location: e.target.value })}
-                          placeholder="e.g. Tangerang, Indonesia"
+                          placeholder={t.locationCityPlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
@@ -916,13 +932,13 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                           endYear: curr ? '' : edu.endYear,
                         })
                       }
-                      currentLabel="Currently studying here"
+                      currentLabel={t.currentlyActive}
                     />
 
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <label className="text-xs font-medium text-neutral-700">
-                          Coursework, Honors, or Notes (Optional)
+                          {t.notesLabel}
                         </label>
                         <button
                           type="button"
@@ -931,23 +947,24 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                               action: 'enhance-line',
                               text: edu.description,
                               id: `edu-desc-${edu.id}`,
-                              title: 'AI JOSHUA GANTENG - Education',
+                              title: `${t.aiModalTitle} - ${edu.institution || 'Education'}`,
+                              sectionType: 'Education',
                               onApply: (enhanced) => updateEducation(index, { description: enhanced }),
                             })
                           }
                           disabled={!edu.description.trim() || aiLoadingId === `edu-desc-${edu.id}`}
                           className="text-[11px] font-semibold text-neutral-700 hover:text-black flex items-center gap-1 disabled:opacity-40"
-                          title="AI JOSHUA GANTENG"
+                          title={t.aiEnhanceBtn}
                         >
                           <Sparkles className="w-3 h-3 text-neutral-800" />
-                          <span>AI JOSHUA GANTENG</span>
+                          <span>{t.aiEnhanceBtn}</span>
                         </button>
                       </div>
                       <textarea
                         rows={2}
                         value={edu.description}
                         onChange={(e) => updateEducation(index, { description: e.target.value })}
-                        placeholder="Describe your coursework or achievements..."
+                        placeholder={t.notesPlaceholder}
                         className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                       />
                     </div>
@@ -964,9 +981,9 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
             <div className="border-b border-neutral-100 pb-2.5 flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-semibold tracking-tight text-neutral-900">
-                  Projects
+                  {t.projectsTitle}
                 </h2>
-                <p className="text-[11px] text-neutral-400">Initiatives, portfolios, and key casework</p>
+                <p className="text-[11px] text-neutral-400">{t.projectsDesc}</p>
               </div>
               <button
                 type="button"
@@ -974,13 +991,13 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                 className="px-3 py-1.5 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-lg shadow-xs flex items-center gap-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Project</span>
+                <span>{t.addProjectBtn}</span>
               </button>
             </div>
 
             {cv.projects.length === 0 ? (
               <p className="text-xs text-neutral-400 italic">
-                No projects added. Click &quot;Add Project&quot; to highlight your initiatives.
+                {t.projectsDesc}
               </p>
             ) : (
               <div className="space-y-5">
@@ -991,7 +1008,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                   >
                     <div className="flex justify-between items-center pb-2 border-b border-neutral-200/60">
                       <span className="text-xs font-bold uppercase tracking-wider text-neutral-400">
-                        Project #{index + 1}
+                        {t.projectsTitle} #{index + 1}
                       </span>
                       <button
                         type="button"
@@ -1005,52 +1022,52 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                       <div>
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Project Name
+                          {t.projectTitleLabel}
                         </label>
                         <input
                           type="text"
                           value={proj.name}
                           onChange={(e) => updateProject(index, { name: e.target.value })}
-                          placeholder="e.g. Elearning-Ku Website"
+                          placeholder={t.projectTitlePlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
 
                       <div>
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Your Role / Position
+                          {t.projectRoleLabel}
                         </label>
                         <input
                           type="text"
                           value={proj.role}
                           onChange={(e) => updateProject(index, { role: e.target.value })}
-                          placeholder="e.g. Software Developer"
+                          placeholder={t.projectRolePlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
 
                       <div className="sm:col-span-2">
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Project URL or Reference Link (Optional)
+                          {t.projectLinkLabel}
                         </label>
                         <input
                           type="text"
                           value={proj.link}
                           onChange={(e) => updateProject(index, { link: e.target.value })}
-                          placeholder="e.g. elearningku.online"
+                          placeholder={t.projectLinkPlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
 
                       <div className="sm:col-span-2">
                         <label className="block text-xs font-medium text-neutral-700 mb-1">
-                          Tools / Technologies / Methodologies
+                          {t.technologiesLabel}
                         </label>
                         <input
                           type="text"
                           value={proj.technologies}
                           onChange={(e) => updateProject(index, { technologies: e.target.value })}
-                          placeholder="e.g. React, Next.js, Laravel, MySQL"
+                          placeholder={t.technologiesPlaceholder}
                           className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                         />
                       </div>
@@ -1075,13 +1092,13 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                           endYear: curr ? '' : proj.endYear,
                         })
                       }
-                      currentLabel="Ongoing project"
+                      currentLabel={t.currentlyActive}
                     />
 
                     <div>
                       <div className="flex items-center justify-between mb-1">
                         <label className="text-xs font-medium text-neutral-700">
-                          Description
+                          {t.projectDescLabel}
                         </label>
                         <button
                           type="button"
@@ -1090,23 +1107,24 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                               action: 'enhance-line',
                               text: proj.description,
                               id: `proj-desc-${proj.id}`,
-                              title: 'AI JOSHUA GANTENG - Project',
+                              title: `${t.aiModalTitle} - ${proj.name || 'Project'}`,
+                              sectionType: 'Projects',
                               onApply: (enhanced) => updateProject(index, { description: enhanced }),
                             })
                           }
                           disabled={!proj.description.trim() || aiLoadingId === `proj-desc-${proj.id}`}
                           className="text-[11px] font-semibold text-neutral-700 hover:text-black flex items-center gap-1 disabled:opacity-40"
-                          title="AI JOSHUA GANTENG"
+                          title={t.aiEnhanceBtn}
                         >
                           <Sparkles className="w-3 h-3 text-neutral-800" />
-                          <span>AI JOSHUA GANTENG</span>
+                          <span>{t.aiEnhanceBtn}</span>
                         </button>
                       </div>
                       <textarea
                         rows={2}
                         value={proj.description}
                         onChange={(e) => updateProject(index, { description: e.target.value })}
-                        placeholder="Explain project objectives, architecture, and deliverables..."
+                        placeholder={t.projectDescPlaceholder}
                         className="w-full text-xs p-2.5 bg-white border border-neutral-200 rounded-xl text-neutral-900"
                       />
                     </div>
@@ -1123,9 +1141,9 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
             <div className="border-b border-neutral-100 pb-2.5 flex items-center justify-between">
               <div>
                 <h2 className="text-sm font-semibold tracking-tight text-neutral-900">
-                  Skills & Competencies
+                  {t.skillsTitle}
                 </h2>
-                <p className="text-[11px] text-neutral-400">Categorized abilities, tools, and technical areas</p>
+                <p className="text-[11px] text-neutral-400">{t.skillsDesc}</p>
               </div>
               <button
                 type="button"
@@ -1133,13 +1151,13 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                 className="px-3 py-1.5 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-lg shadow-xs flex items-center gap-1.5 transition-colors"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Category</span>
+                <span>{t.addSkillCategoryBtn}</span>
               </button>
             </div>
 
             {cv.skills.length === 0 ? (
               <p className="text-xs text-neutral-400 italic">
-                No skill categories added. Click &quot;Add Category&quot; to list your competencies.
+                {t.skillsDesc}
               </p>
             ) : (
               <div className="space-y-3">
@@ -1152,14 +1170,14 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                       type="text"
                       value={cat.name}
                       onChange={(e) => updateSkillCategory(index, { name: e.target.value })}
-                      placeholder="Category (e.g. Front-End, Back-End)"
+                      placeholder={t.categoryNamePlaceholder}
                       className="w-1/3 text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900 font-medium"
                     />
                     <input
                       type="text"
                       value={cat.items}
                       onChange={(e) => updateSkillCategory(index, { items: e.target.value })}
-                      placeholder="Items (e.g. HTML, CSS, React, Next.js)"
+                      placeholder={t.skillItemsPlaceholder}
                       className="flex-1 text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
                     />
                     <button
@@ -1169,13 +1187,14 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                           action: 'enhance-line',
                           text: cat.items,
                           id: `skill-cat-${cat.id}`,
-                          title: `AI JOSHUA GANTENG - ${cat.name || 'Skills'}`,
+                          title: `${t.aiModalTitle} - ${cat.name || 'Skills'}`,
+                          sectionType: 'Technical Skills',
                           onApply: (enhanced) => updateSkillCategory(index, { items: enhanced.replace(/\.$/, '') }),
                         })
                       }
                       disabled={!cat.items.trim() || aiLoadingId === `skill-cat-${cat.id}`}
                       className="p-2 text-neutral-500 hover:text-neutral-900 hover:bg-white rounded-lg transition-colors disabled:opacity-40"
-                      title="AI JOSHUA GANTENG"
+                      title={t.aiEnhanceBtn}
                     >
                       <Sparkles className="w-3.5 h-3.5 text-neutral-800" />
                     </button>
@@ -1201,7 +1220,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
             className="w-full py-3 border border-dashed border-neutral-300 hover:border-neutral-900 rounded-2xl text-xs font-medium text-neutral-600 hover:text-neutral-900 bg-neutral-50/50 hover:bg-neutral-100/50 transition-colors flex items-center justify-center gap-2"
           >
             <Plus className="w-4 h-4" />
-            <span>Add Custom Section</span>
+            <span>{t.addCustomSectionBtn}</span>
           </button>
         </div>
 
@@ -1212,7 +1231,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                 type="text"
                 value={sec.title}
                 onChange={(e) => updateCustomSection(secIdx, { title: e.target.value })}
-                placeholder="Section Title"
+                placeholder={t.sectionTitlePlaceholder}
                 className="text-sm font-semibold text-neutral-900 bg-transparent border-b border-neutral-200 pb-0.5 focus:border-neutral-900 focus:outline-hidden"
               />
               <button
@@ -1235,7 +1254,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                       updatedItems[itemIdx] = { ...item, title: e.target.value };
                       updateCustomSection(secIdx, { items: updatedItems });
                     }}
-                    placeholder="Item / Role / Title"
+                    placeholder={t.itemTitlePlaceholder}
                     className="text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
                   />
                   <input
@@ -1246,13 +1265,13 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                       updatedItems[itemIdx] = { ...item, subtitle: e.target.value };
                       updateCustomSection(secIdx, { items: updatedItems });
                     }}
-                    placeholder="Organization / Subtitle"
+                    placeholder={t.itemSubtitlePlaceholder}
                     className="text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
                   />
                 </div>
                 <div>
                   <div className="flex items-center justify-between mb-1">
-                    <span className="text-[11px] text-neutral-500 font-medium">Description</span>
+                    <span className="text-[11px] text-neutral-500 font-medium">{t.projectDescLabel}</span>
                     <button
                       type="button"
                       onClick={() =>
@@ -1260,7 +1279,8 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                           action: 'enhance-line',
                           text: item.description,
                           id: `custom-desc-${item.id}`,
-                          title: 'AI JOSHUA GANTENG',
+                          title: `${t.aiModalTitle} - ${sec.title || 'Custom'}`,
+                          sectionType: sec.title || 'Custom Section',
                           onApply: (enhanced) => {
                             const updatedItems = [...sec.items];
                             updatedItems[itemIdx] = { ...item, description: enhanced };
@@ -1270,10 +1290,10 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                       }
                       disabled={!item.description.trim() || aiLoadingId === `custom-desc-${item.id}`}
                       className="text-[11px] font-semibold text-neutral-700 hover:text-black flex items-center gap-1 disabled:opacity-40"
-                      title="AI JOSHUA GANTENG"
+                      title={t.aiEnhanceBtn}
                     >
                       <Sparkles className="w-3 h-3 text-neutral-800" />
-                      <span>AI JOSHUA GANTENG</span>
+                      <span>{t.aiEnhanceBtn}</span>
                     </button>
                   </div>
                   <textarea
@@ -1284,7 +1304,7 @@ export function FormEditor({ cv, onChange }: FormEditorProps) {
                       updatedItems[itemIdx] = { ...item, description: e.target.value };
                       updateCustomSection(secIdx, { items: updatedItems });
                     }}
-                    placeholder="Details, achievements, or summary..."
+                    placeholder={t.itemDescPlaceholder}
                     className="w-full text-xs p-2 bg-white border border-neutral-200 rounded-lg text-neutral-900"
                   />
                 </div>

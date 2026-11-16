@@ -2,6 +2,8 @@
 
 import React from 'react';
 import { Download, Loader2 } from 'lucide-react';
+import { useI18n } from '@/lib/i18n';
+import { LanguageToggle } from './LanguageToggle';
 
 interface NavbarProps {
   onDownloadPdf: () => void;
@@ -16,13 +18,15 @@ export function Navbar({
   activeTab,
   onTabChange,
 }: NavbarProps) {
+  const { t } = useI18n();
+
   return (
     <header className="sticky top-0 z-30 bg-white border-b border-slate-200 no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
         {/* Brand strictly "Sudarah Sontoloyo CV" */}
         <div className="flex items-center gap-2">
           <span className="text-sm sm:text-base font-bold tracking-tight text-slate-900">
-            Sudarah Sontoloyo CV
+            {t.brandName}
           </span>
         </div>
 
@@ -36,7 +40,7 @@ export function Navbar({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Formulir
+            {t.formTab}
           </button>
           <button
             onClick={() => onTabChange('preview')}
@@ -46,12 +50,13 @@ export function Navbar({
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            Preview CV
+            {t.previewTab}
           </button>
         </div>
 
-        {/* Right side: strictly Download PDF button */}
-        <div>
+        {/* Right side: Language switcher + Download PDF button */}
+        <div className="flex items-center gap-2">
+          <LanguageToggle />
           <button
             onClick={onDownloadPdf}
             disabled={isDownloadingPdf}
@@ -60,12 +65,12 @@ export function Navbar({
             {isDownloadingPdf ? (
               <>
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                <span>Menyiapkan PDF...</span>
+                <span>{t.preparingPdf}</span>
               </>
             ) : (
               <>
                 <Download className="w-3.5 h-3.5" />
-                <span>Download PDF</span>
+                <span>{t.downloadPdf}</span>
               </>
             )}
           </button>

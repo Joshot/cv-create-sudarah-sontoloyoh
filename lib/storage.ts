@@ -32,7 +32,7 @@ export function formatPeriod(
   const startPart = [startMonth ? getMonthLabel(startMonth) : '', startYear].filter(Boolean).join(' ');
 
   if (isCurrent) {
-    return startPart ? `${startPart} - Now` : 'Now';
+    return startPart ? `${startPart} - Present` : 'Present';
   }
 
   const endPart = [endMonth ? getMonthLabel(endMonth) : '', endYear].filter(Boolean).join(' ');

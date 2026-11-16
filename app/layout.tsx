@@ -1,23 +1,24 @@
 import type { Metadata } from 'next';
 import './globals.css';
+import { I18nProvider } from '@/lib/i18n';
 
 export const metadata: Metadata = {
   title: 'CV Sudarah Sontoloyoh',
-  description: 'Aplikasi pembuatan CV profesional universal dan ATS-ready dengan auto-save lokal dan ekspor PDF langsung.',
+  description: 'Professional ATS-ready curriculum vitae builder with instant vector PDF export and AI enhancement.',
   icons: {
     icon: '/assets/aistudio/sudarah_logo_square.png',
     apple: '/assets/aistudio/sudarah_logo_square.png',
   },
   openGraph: {
     title: 'CV Sudarah Sontoloyoh',
-    description: 'Aplikasi pembuatan CV profesional universal dan ATS-ready dengan auto-save lokal dan ekspor PDF langsung.',
+    description: 'Professional ATS-ready curriculum vitae builder with instant vector PDF export and AI enhancement.',
     type: 'website',
     images: ['/assets/aistudio/sudarah_logo_square.png'],
   },
   twitter: {
     card: 'summary',
     title: 'CV Sudarah Sontoloyoh',
-    description: 'Aplikasi pembuatan CV profesional universal dan ATS-ready dengan auto-save lokal dan ekspor PDF langsung.',
+    description: 'Professional ATS-ready curriculum vitae builder with instant vector PDF export and AI enhancement.',
     images: ['/assets/aistudio/sudarah_logo_square.png'],
   },
 };
@@ -28,7 +29,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="id" className="h-full" style={{ backgroundColor: '#f8fafc', color: '#0f172a' }}>
+    <html lang="en" className="h-full" style={{ backgroundColor: '#f8fafc', color: '#0f172a' }}>
       <head>
         <link rel="icon" href="/assets/aistudio/sudarah_logo_square.png" type="image/png" />
       </head>
@@ -37,7 +38,7 @@ export default function RootLayout({
         style={{ backgroundColor: '#f8fafc', color: '#0f172a' }}
         suppressHydrationWarning
       >
-        {children}
+        <I18nProvider>{children}</I18nProvider>
       </body>
     </html>
   );

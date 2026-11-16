@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { MONTHS } from '@/lib/storage';
+import { useI18n } from '@/lib/i18n';
 import { Switch } from './Switch';
 
 interface MonthYearPickerProps {
@@ -28,15 +29,17 @@ export function MonthYearPicker({
   onStartChange,
   onEndChange,
   onCurrentToggle,
-  currentLabel = 'Currently Active / Ongoing',
+  currentLabel,
 }: MonthYearPickerProps) {
+  const { t } = useI18n();
+
   return (
     <div className="space-y-3">
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {/* Start Date */}
         <div>
           <label className="block text-[11px] font-medium text-neutral-500 uppercase tracking-wider mb-1">
-            Start Date
+            {t.startDate}
           </label>
           <div className="grid grid-cols-2 gap-1.5">
             <select
@@ -44,7 +47,7 @@ export function MonthYearPicker({
               onChange={(e) => onStartChange(e.target.value, startYear)}
               className="text-xs py-1.5 px-2 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-md text-neutral-800 focus:outline-hidden focus:ring-1 focus:ring-neutral-400"
             >
-              <option value="">Month</option>
+              <option value="">{t.month}</option>
               {MONTHS.map((m) => (
                 <option key={m.value} value={m.value}>
                   {m.label}
@@ -57,7 +60,7 @@ export function MonthYearPicker({
               onChange={(e) => onStartChange(startMonth, e.target.value)}
               className="text-xs py-1.5 px-2 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-md text-neutral-800 focus:outline-hidden focus:ring-1 focus:ring-neutral-400"
             >
-              <option value="">Year</option>
+              <option value="">{t.year}</option>
               {YEARS.map((y) => (
                 <option key={y} value={y}>
                   {y}
@@ -70,7 +73,7 @@ export function MonthYearPicker({
         {/* End Date */}
         <div>
           <label className="block text-[11px] font-medium text-neutral-500 uppercase tracking-wider mb-1">
-            End Date
+            {t.endDate}
           </label>
           <div className="grid grid-cols-2 gap-1.5">
             <select
@@ -79,7 +82,7 @@ export function MonthYearPicker({
               onChange={(e) => onEndChange(e.target.value, endYear)}
               className="text-xs py-1.5 px-2 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-md text-neutral-800 focus:outline-hidden focus:ring-1 focus:ring-neutral-400 disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <option value="">{isCurrent ? 'Present' : 'Month'}</option>
+              <option value="">{isCurrent ? t.present : t.month}</option>
               {MONTHS.map((m) => (
                 <option key={m.value} value={m.value}>
                   {m.label}
@@ -93,7 +96,7 @@ export function MonthYearPicker({
               onChange={(e) => onEndChange(endMonth, e.target.value)}
               className="text-xs py-1.5 px-2 bg-neutral-50 hover:bg-neutral-100 border border-neutral-200 rounded-md text-neutral-800 focus:outline-hidden focus:ring-1 focus:ring-neutral-400 disabled:opacity-40 disabled:cursor-not-allowed"
             >
-              <option value="">{isCurrent ? 'Present' : 'Year'}</option>
+              <option value="">{isCurrent ? t.present : t.year}</option>
               {YEARS.map((y) => (
                 <option key={y} value={y}>
                   {y}
@@ -104,13 +107,19 @@ export function MonthYearPicker({
         </div>
       </div>
 
-      {/* Ongoing switch */}
-      <div className="pt-0.5">
+      {/* Currently ongoing switch */}
+      <div className="flex items-center gap-2 pt-1">
         <Switch
           checked={isCurrent}
           onChange={onCurrentToggle}
-          label={currentLabel}
+          id="is-current-toggle"
         />
+        <label
+          htmlFor="is-current-toggle"
+          className="text-xs text-neutral-600 select-none cursor-pointer font-medium"
+        >
+          {currentLabel || t.currentlyActive}
+        </label>
       </div>
     </div>
   );

@@ -6,6 +6,8 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { CVDocument } from '@/lib/types';
 import { getAllCVs, duplicateCV, renameCV, deleteCV } from '@/lib/storage';
+import { useI18n } from '@/lib/i18n';
+import { LanguageToggle } from '@/components/LanguageToggle';
 import {
   FileText,
   Plus,
@@ -15,11 +17,11 @@ import {
   Calendar,
   MoreVertical,
   ArrowRight,
-  ExternalLink,
 } from 'lucide-react';
 
 export default function DashboardPage() {
   const router = useRouter();
+  const { t } = useI18n();
   const [documents, setDocuments] = useState<CVDocument[]>(() => {
     return getAllCVs();
   });
@@ -82,7 +84,7 @@ export default function DashboardPage() {
   return (
     <div className="min-h-screen bg-neutral-50/60 font-sans text-neutral-900 flex flex-col">
       {/* Apple-style Minimal Navigation */}
-      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-neutral-200/80 px-4 sm:px-8 h-16 flex items-center justify-between">
+      <header className="sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-neutral-200/80 px-4 sm:px-8 h-16 flex items-center justify-between gap-3">
         <div className="flex items-center gap-3">
           <Image
             src="/assets/aistudio/sudarah_logo_square.png"
@@ -93,17 +95,18 @@ export default function DashboardPage() {
             referrerPolicy="no-referrer"
           />
           <span className="text-sm font-semibold tracking-tight text-neutral-900">
-            CV Sudarah Sontoloyoh
+            {t.brandName}
           </span>
         </div>
 
-        <div>
+        <div className="flex items-center gap-2.5">
+          <LanguageToggle />
           <Link
             href="/create"
             className="px-3.5 py-1.5 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-xl shadow-xs transition-colors flex items-center gap-1.5"
           >
             <Plus className="w-3.5 h-3.5" />
-            <span>Create New CV</span>
+            <span>{t.createNewCv}</span>
           </Link>
         </div>
       </header>
@@ -114,21 +117,21 @@ export default function DashboardPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-2 border-b border-neutral-200/60">
           <div>
             <h1 className="text-2xl sm:text-3xl font-semibold tracking-tight text-neutral-950">
-              Documents
+              {t.documentsTitle}
             </h1>
             <p className="text-xs text-neutral-500 mt-1">
-              Create, organize, and export your universal curriculum vitae documents.
+              {t.documentsDesc}
             </p>
           </div>
 
           <div className="text-xs text-neutral-500 font-medium">
-            {documents.length} {documents.length === 1 ? 'Document' : 'Documents'}
+            {documents.length} {documents.length === 1 ? t.docCountSingle : t.docCountPlural}
           </div>
         </div>
 
         {/* Content Area */}
         {!isLoaded ? (
-          <div className="py-20 text-center text-xs text-neutral-400">Loading documents...</div>
+          <div className="py-20 text-center text-xs text-neutral-400">{t.loadingDocs}</div>
         ) : documents.length === 0 ? (
           /* Empty State */
           <div className="py-20 flex flex-col items-center justify-center text-center p-8 bg-white border border-neutral-200/80 rounded-2xl shadow-xs max-w-lg mx-auto">
@@ -136,17 +139,17 @@ export default function DashboardPage() {
               <FileText className="w-7 h-7 stroke-[1.5]" />
             </div>
             <h2 className="text-base font-semibold text-neutral-900 mb-1.5">
-              No CV Documents Yet
+              {t.noDocsTitle}
             </h2>
             <p className="text-xs text-neutral-500 max-w-sm leading-relaxed mb-6">
-              Create your first CV document to start building your professional profile from scratch. Everything will save automatically.
+              {t.noDocsDesc}
             </p>
             <Link
               href="/create"
               className="px-4 py-2.5 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-xl shadow-xs transition-colors flex items-center gap-2"
             >
               <Plus className="w-4 h-4" />
-              <span>Create New CV</span>
+              <span>{t.createNewCv}</span>
             </Link>
           </div>
         ) : (
@@ -203,7 +206,7 @@ export default function DashboardPage() {
                             className="w-full text-left px-3 py-1.5 text-xs text-neutral-700 hover:bg-neutral-100 flex items-center gap-2"
                           >
                             <Pencil className="w-3.5 h-3.5 text-neutral-500" />
-                            <span>Rename</span>
+                            <span>{t.rename}</span>
                           </button>
                           <button
                             type="button"
@@ -211,7 +214,7 @@ export default function DashboardPage() {
                             className="w-full text-left px-3 py-1.5 text-xs text-neutral-700 hover:bg-neutral-100 flex items-center gap-2"
                           >
                             <Copy className="w-3.5 h-3.5 text-neutral-500" />
-                            <span>Duplicate</span>
+                            <span>{t.duplicate}</span>
                           </button>
                           <div className="h-px bg-neutral-100 my-1" />
                           <button
@@ -223,7 +226,7 @@ export default function DashboardPage() {
                             className="w-full text-left px-3 py-1.5 text-xs text-red-600 hover:bg-red-50 flex items-center gap-2"
                           >
                             <Trash2 className="w-3.5 h-3.5 text-red-500" />
-                            <span>Delete</span>
+                            <span>{t.delete}</span>
                           </button>
                         </div>
                       )}
@@ -231,7 +234,7 @@ export default function DashboardPage() {
                   </div>
 
                   <h3 className="text-sm font-semibold text-neutral-900 group-hover:text-black line-clamp-1">
-                    {doc.title || 'Untitled CV'}
+                    {doc.title || t.untitledCv}
                   </h3>
                   <p className="text-[11px] text-neutral-500 line-clamp-1 mt-0.5">
                     {doc.personal.fullName || 'Blank Document'}
@@ -258,13 +261,13 @@ export default function DashboardPage() {
       {renameState && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-2xl shadow-xl border border-neutral-200 max-w-sm w-full p-5 space-y-4">
-            <h3 className="text-sm font-semibold text-neutral-900">Rename CV Document</h3>
+            <h3 className="text-sm font-semibold text-neutral-900">{t.rename} CV</h3>
             <form onSubmit={handleSaveRename} className="space-y-3">
               <input
                 type="text"
                 value={renameState.name}
                 onChange={(e) => setRenameState({ ...renameState, name: e.target.value })}
-                placeholder="Document title"
+                placeholder={t.enterNewName}
                 className="w-full text-xs p-2.5 bg-neutral-50 border border-neutral-200 rounded-xl text-neutral-900 focus:outline-hidden focus:ring-1 focus:ring-neutral-400"
                 autoFocus
               />
@@ -274,13 +277,13 @@ export default function DashboardPage() {
                   onClick={() => setRenameState(null)}
                   className="px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
                 >
-                  Cancel
+                  {t.cancel}
                 </button>
                 <button
                   type="submit"
                   className="px-3 py-1.5 text-xs font-semibold text-white bg-neutral-900 hover:bg-neutral-800 rounded-lg"
                 >
-                  Save
+                  {t.save}
                 </button>
               </div>
             </form>
@@ -292,9 +295,9 @@ export default function DashboardPage() {
       {deleteTargetId && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-neutral-900/40 backdrop-blur-xs">
           <div className="bg-white rounded-2xl shadow-xl border border-neutral-200 max-w-sm w-full p-5 space-y-3">
-            <h3 className="text-sm font-semibold text-neutral-900">Delete CV Document?</h3>
+            <h3 className="text-sm font-semibold text-neutral-900">{t.confirmDeleteTitle}</h3>
             <p className="text-xs text-neutral-500 leading-relaxed">
-              Are you sure you want to delete this document? This action cannot be undone.
+              {t.confirmDeleteDesc}
             </p>
             <div className="flex justify-end gap-2 pt-2">
               <button
@@ -302,14 +305,14 @@ export default function DashboardPage() {
                 onClick={() => setDeleteTargetId(null)}
                 className="px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-100 rounded-lg"
               >
-                Cancel
+                {t.cancel}
               </button>
               <button
                 type="button"
                 onClick={handleConfirmDelete}
                 className="px-3 py-1.5 text-xs font-semibold text-white bg-red-600 hover:bg-red-700 rounded-lg"
               >
-                Delete
+                {t.delete}
               </button>
             </div>
           </div>
